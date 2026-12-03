@@ -29,6 +29,10 @@ npm run dev
 
 Run `code .` in the project folder (or **File → Open Folder**). VS Code will offer the recommended extensions from `.vscode/extensions.json` (ESLint, Tailwind CSS IntelliSense, Vitest); accept them. The workspace settings pin the project's TypeScript version and teach Tailwind completions about `cn(...)`. Press **F5** for the Next.js debug configurations (server-side, client-side in Chrome, or full stack), and use **Terminal → Run Task** for `dev server`, `tests` and `check`. `.env.local` is gitignored; never commit it.
 
+### Open in Google Antigravity (or another coding agent)
+
+Open the same folder in Antigravity. It reads [AGENTS.md](AGENTS.md) at the root automatically (the project's standing rules: provenance labelling, GPS privacy, no demo mode, commands, repo map), plus the scoped rules in `.agents/rules/` whenever a matching file is touched (`design.md` for UI, `data-auth-api.md` for Supabase, API and auth code, `tests.md` for the test suites) and three skills in `.agents/skills/` that you can invoke by name: `/verify` (typecheck, lint, tests, credential-free build), `/design-check` (Impeccable scan and screenshots) and `/db-migration` (adding a Supabase migration safely). Check they loaded under **… → Customizations → Rules / Skills**. Other agents that understand the `AGENTS.md` convention (Cursor, Codex, Copilot, Claude Code) pick up the root file too.
+
 Open `http://localhost:3000`. You land on the public homepage; every application screen behind it requires a signed-in account. There is no demo mode and no role-switching shortcut, so `.env.local` must point at a Supabase project before the app is usable. See [docs/SETUP.md](docs/SETUP.md) for credentials, [docs/EMAIL.md](docs/EMAIL.md) for the free SMTP setup that confirmation and reset emails need, and [docs/AUTH.md](docs/AUTH.md) for email sign-up and the Google button. Route selection and cached data are stored in localStorage under `bustrack:app-state:v2`.
 
 ```bash
