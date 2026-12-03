@@ -1,0 +1,21 @@
+{
+  // Use the TypeScript that ships with the project, not the editor's copy.
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  // Auto-imports follow the repo convention: "@/components/..." not "../../".
+  "typescript.preferences.importModuleSpecifier": "non-relative",
+  "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact"],
+  // Tailwind completions inside string literals and inside cn("...") calls.
+  "editor.quickSuggestions": { "strings": "on" },
+  "tailwindCSS.classFunctions": ["cn"],
+  "tailwindCSS.experimental.classRegex": [["cn\\(([^)]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"]],
+  // @tailwind / @apply / @layer in app/globals.css are handled by the Tailwind extension.
+  "css.lint.unknownAtRules": "ignore",
+  "files.exclude": { "**/.next": true },
+  "search.exclude": {
+    "**/.next": true,
+    "**/node_modules": true,
+    "**/.cache": true,
+    "**/package-lock.json": true
+  }
+}

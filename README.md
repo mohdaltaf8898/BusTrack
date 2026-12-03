@@ -14,12 +14,20 @@ The route map attempts a road-aligned estimate through the mapped points using t
 
 ## Quick start
 
-Requirements: Node.js 20.9+ (or Node 22/24), npm, and a modern browser. Node 22 was used for local checks.
+Requirements: Node.js 20.9+ (or Node 22/24), npm, Git and a modern browser. Node 22 was used for local checks.
 
 ```bash
+# The current work lives on this branch until it is merged into main.
+git clone -b arena/bdba7ed6-bustrack https://github.com/mohdaltaf8898/BusTrack.git
+cd BusTrack
+cp .env.example .env.local   # then fill in the Supabase values, see docs/SETUP.md section 3
 npm ci
 npm run dev
 ```
+
+### Open in VS Code
+
+Run `code .` in the project folder (or **File → Open Folder**). VS Code will offer the recommended extensions from `.vscode/extensions.json` (ESLint, Tailwind CSS IntelliSense, Vitest); accept them. The workspace settings pin the project's TypeScript version and teach Tailwind completions about `cn(...)`. Press **F5** for the Next.js debug configurations (server-side, client-side in Chrome, or full stack), and use **Terminal → Run Task** for `dev server`, `tests` and `check`. `.env.local` is gitignored; never commit it.
 
 Open `http://localhost:3000`. You land on the public homepage; every application screen behind it requires a signed-in account. There is no demo mode and no role-switching shortcut, so `.env.local` must point at a Supabase project before the app is usable. See [docs/SETUP.md](docs/SETUP.md) for credentials, [docs/EMAIL.md](docs/EMAIL.md) for the free SMTP setup that confirmation and reset emails need, and [docs/AUTH.md](docs/AUTH.md) for email sign-up and the Google button. Route selection and cached data are stored in localStorage under `bustrack:app-state:v2`.
 
