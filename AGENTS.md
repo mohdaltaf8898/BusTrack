@@ -49,7 +49,7 @@ Never run `next build` while `next dev` is running; they share `.next/`. Restart
 - `components/ui/*`: primitives (`Button`, `Card`, `Badge`, `Alert`, `EmptyState`, `Dialog`, `Sheet`, `DragSheet`, `Tabs`, form controls). `components/motion/*`, `lib/motion.ts`, `lib/gestures.ts`: motion and gesture layer. `components/maps/*`: Leaflet map and schematic fallback.
 - `app/tokens.css`, `tailwind.config.ts`, `app/globals.css`, `app/fonts/`: design tokens, Tailwind mapping, global CSS, self-hosted Overpass.
 - `supabase/migrations/*.sql`, `supabase/seed.sql`: schema, RLS, trip functions, GPS guard. `tests/sql-migrations.test.ts` runs them in PGlite.
-- `tests/*`: Vitest suites; `tests/setup.ts` holds the jsdom shims. `scripts/browser/*`: headless design checks. `scripts/fonts/patch-overpass.py`: regenerates the font file. `docs/*`, `DESIGN.md`: documentation.
+- `tests/*`: Vitest suites; `tests/setup.ts` holds the jsdom shims. `scripts/browser/*`: headless design checks. `scripts/figures/`: generates the report figures in `docs/figures/` (wireframes, block diagram, tracking path, proposed hardware). `scripts/fonts/patch-overpass.py`: regenerates the font file. `docs/*`, `DESIGN.md`: documentation.
 
 ## Conventions
 
