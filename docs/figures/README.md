@@ -33,6 +33,29 @@ wireframes). Each file in `scripts/figures/src/` describes one figure.
 The sketch look is deterministic: rough.js is seeded, so re-rendering an
 unchanged figure produces the same strokes.
 
+## AI-generated versions (`ai/`)
+
+`ai/app-sketch.png`, `ai/block-diagram.png` and `ai/circuit-proposed-hardware.png`
+were produced with an image generator from text prompts and chosen by hand
+from two candidates each. They are illustrations: nothing in them was checked
+against the code, and each has known inaccuracies, listed here so they are not
+copied into a report as fact.
+
+- `ai/app-sketch.png` invents a student name, route names and a "Live Map"
+  title, shows frequencies ("Every 10 min") where BusTrack has published
+  pickup times, and calls the Simulated tag "demo data"; BusTrack has no demo
+  mode. The screen layout and the idea of a labelled ETA are right.
+- `ai/block-diagram.png` draws SMTP leaving the app instead of Supabase Auth,
+  leaves the tile and Google boxes unconnected, and links Auth to Realtime.
+  The components and grouping are right; the arrows are not.
+- `ai/circuit-proposed-hardware.png` is **not a buildable schematic**: it feeds
+  12 V and 5 V to a 3.3–5 V GPS module, connects the modem over SDA/SCL instead
+  of UART, and uses a 3.3 V regulator where the SIM800L needs about 4 V. Use
+  `hardware-tracker-proposed.pdf` for the wiring; use this picture only as a
+  decorative figure, and keep the "proposal, not built" caption.
+
+For anything an examiner will read closely, use the generated figures above.
+
 ## Conventions the figures follow
 
 - Simulated, estimated and inferred data is labelled in words, as in the app.
