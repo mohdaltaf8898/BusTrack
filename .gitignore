@@ -27,3 +27,7 @@ pnpm-debug.log*
 
 # Vercel
 .vercel
+
+# python
+__pycache__/
+*.pyc
