@@ -13,6 +13,10 @@ table names, API routes and validation steps are taken from the source.
 | `wireframe-operations.png` / `.pdf` | Alerts, bus details, driver dashboard and profile at phone width, plus the admin workspace as a desktop window. | "Wireframe / app sketch" section, operations and roles |
 | `block-diagram-system.png` / `.pdf` | System block diagram: browser clients, the Next.js application on Vercel (pages, client state, server route handlers), Supabase (Auth, Postgres with RLS, Realtime), the two public map services, the mail and identity providers, and where the 2025–26 route data enters. | "Block diagram" or "System architecture" section |
 | `tracking-pipeline.png` / `.pdf` | The live-tracking signal path drawn as a circuit: the driver's phone, the eight server-side checks as switches in series, the SQL store, Realtime fan-out, the source selector between live and simulated positions, the ETA engine and the labels students see. | "Circuit" or "Data flow" section for a software project |
+| `dt-empathy-map.png` / `.pdf` | Empathy map of the college bus user (says, thinks, does, feels, pains, gains) from the ten Empathize-phase interviews recorded in the team's presentation. | Design Thinking Lab report, Empathize phase |
+| `dt-root-cause.png` / `.pdf` | Cause-and-effect (fishbone) analysis of the waiting problem with the three root causes and the How-Might-We questions. | Define phase |
+| `dt-idea-map.png` / `.pdf` | Mind map of the six alternatives weighed in the Ideate phase with the verdict on each. | Ideate phase |
+| `dt-storyboard.png` / `.pdf` | Six-panel storyboard of a student's morning with BusTrack and the transport office's view. | Communication phase |
 | `hardware-tracker-proposed.png` / `.pdf` | Wiring diagram for an optional fixed on-bus tracker (ESP32 + NEO-6M GPS + SIM800L, power and level shifting), stamped **PROPOSAL · NOT BUILT**, with the server change it would require. | Only if the report discusses a hardware option. BusTrack reads positions from the assigned driver's phone; nothing in this figure exists in the prototype. |
 
 ## Regenerating
