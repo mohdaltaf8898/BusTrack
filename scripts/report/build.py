@@ -59,7 +59,7 @@ def test_output() -> str:
 
 
 def number_blocks(label: str, blocks):
-    """Assign Figure/Table numbers within one chapter or annexure."""
+    """Assign Figure/Table numbers within one chapter."""
     fig = tab = 0
     out = []
     for block in blocks:
@@ -77,12 +77,7 @@ def number_blocks(label: str, blocks):
 
 
 def assemble():
-    chapters = [(i + 1, title, number_blocks(str(i + 1), blocks)) for i, (title, blocks) in enumerate(C.CHAPTERS)]
-    annexures = []
-    for title, blocks in C.ANNEXURES:
-        letter = title.split()[1]  # "Annexure A – ..." -> "A"
-        annexures.append((title, number_blocks(letter, blocks)))
-    return chapters, annexures
+    return [(i + 1, title, number_blocks(str(i + 1), blocks)) for i, (title, blocks) in enumerate(C.CHAPTERS)]
 
 
 # ---------------------------------------------------------------------------
@@ -112,7 +107,7 @@ def inline_runs(text: str):
 # DOCX
 # ---------------------------------------------------------------------------
 
-def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
+def build_docx(chapters, toc_pages: dict[str, str], out_path: Path):
     from docx import Document
     from docx.enum.section import WD_SECTION
     from docx.enum.table import WD_TABLE_ALIGNMENT
@@ -488,8 +483,8 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
     para(
         "We thank the ten college bus users who gave us their time and candid answers during the Empathize phase and again "
         "during testing, and the college transport office, whose published 2025\u201326 route document is the basis of the "
-        "prototype's data. OpenStreetMap contributors and the maintainers of the open-source software listed in the "
-        "references made a working prototype possible at no cost."
+        "prototype's data. OpenStreetMap contributors and the maintainers of the open-source software the prototype is "
+        "built on (Next.js, Supabase, Leaflet, OSRM) made a working prototype possible at no cost."
     )
     para("Lastly, we acknowledge the support of our faculty members, friends and families, who inspired and encouraged us throughout this journey.")
     para("", space_after=18)
@@ -548,7 +543,6 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
     para("", space_after=4)
     for num, title, _ in chapters:
         toc_line(f"CHAPTER-{num}:  {title}", toc_pages.get(f"{num}. {title.upper()}", ""), bold=True, size=14, space_after=8)
-    toc_line("Annexures", toc_pages.get("ANNEXURES", ""), bold=True, size=14)
 
     # ======================= BODY SECTION =======================
     body = doc.add_section(WD_SECTION.NEW_PAGE)
@@ -558,23 +552,10 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
     first = True
     for num, title, blocks in chapters:
         h = heading1(f"{num}. {title.upper()}")
-        if first:
-            h.paragraph_format.page_break_before = False
-            first = False
-        render_blocks(blocks)
-
-    heading1("ANNEXURES")
-    para("The following supporting documents and evidence are attached:", space_after=4)
-    for i, item in enumerate(["Design Thinking activity sheets (Annexure A), the user feedback form (Annexure C) and the presentation outline (Annexure E).", "Testing records (Annexure B), team contributions with the demonstration and code links (Annexure D) and references (Annexure F)."], start=1):
-        paragraph = doc.add_paragraph()
-        pf = paragraph.paragraph_format
-        pf.left_indent = Inches(0.4)
-        pf.first_line_indent = Inches(-0.3)
-        pf.space_after = Pt(3)
-        pf.tab_stops.add_tab_stop(Inches(0.4))
-        paragraph.add_run(f"{i}.\t{item}")
-    for title, blocks in annexures:
-        doc.add_heading(title.upper().replace("\u2013", "\u2013"), level=2)
+        h.paragraph_format.page_break_before = False  # chapters run on, as in the department's sample
+        if not first:
+            h.paragraph_format.space_before = Pt(22)
+        first = False
         render_blocks(blocks)
 
     doc.core_properties.title = f"{C.TITLE_SENTENCE} \u2013 Design Thinking Lab Project Report"
@@ -607,6 +588,7 @@ body { font-family: "Report", "Times New Roman", serif; font-size: 11.5pt; line-
 p { margin: 0 0 6pt 0; text-align: justify; orphans: 2; widows: 2; }
 h1 { font-size: 16pt; font-weight: 700; text-align: center; margin: 0 0 16pt 0; page-break-before: always; page-break-after: avoid; text-transform: uppercase; }
 h1.first { page-break-before: auto; }
+h1.chapter { page-break-before: auto; margin-top: 22pt; }
 h2 { font-size: 14pt; font-weight: 700; margin: 14pt 0 6pt 0; page-break-after: avoid; text-align: left; }
 h3 { font-size: 12pt; font-weight: 700; margin: 10pt 0 4pt 0; page-break-after: avoid; text-align: left; }
 ul, ol { margin: 0 0 8pt 0; padding-left: 0.35in; }
@@ -649,9 +631,6 @@ code { font-family: "ReportMono", "Courier New", monospace; font-size: 10.5pt; }
 .sdg td.icon { padding: 3pt 6pt; }
 .sdg img { display: block; width: 64pt; height: auto; }
 .sdg td.yes { font-size: 11pt; width: 0.6in; }
-.refs { padding-left: 0.4in; }
-.refs li { font-size: 11pt; line-height: 1.25; margin-bottom: 4pt; }
-.annex-list { padding-left: 0.4in; margin-bottom: 10pt; }
 """
 
 
@@ -724,7 +703,7 @@ def blocks_html(blocks) -> str:
     return "\n".join(parts)
 
 
-def build_html(chapters, annexures, toc_pages: dict[str, str]) -> str:
+def build_html(chapters, toc_pages: dict[str, str]) -> str:
     names = ", ".join(f"{html.escape(n)} ({r})" for n, r in C.STUDENTS)
     logo = img_src(LOGO)
 
@@ -790,7 +769,7 @@ def build_html(chapters, annexures, toc_pages: dict[str, str]) -> str:
 <h1 class="first">Acknowledgment</h1>
 <p style="font-size:12pt;line-height:1.5">We would like to thank <b>{C.GUIDE}, {html.escape(C.GUIDE_DESIGNATION)}</b>, Lords Institute of Engineering and Technology, Hyderabad, our faculty guide, for his guidance and help. His insight during the course of our research, his insistence that the prototype be honest about the quality of its data, and his regular guidance were invaluable to us.</p>
 <p style="font-size:12pt;line-height:1.5">We are grateful to the Head of the Department of {C.DEPARTMENT} and to the Principal of Lords Institute of Engineering and Technology for providing the environment, the laboratory facilities and the opportunity to present this work at ProtoFest 2026, and to the Design Thinking Lab faculty for structuring the process we followed.</p>
-<p style="font-size:12pt;line-height:1.5">We thank the ten college bus users who gave us their time and candid answers during the Empathize phase and again during testing, and the college transport office, whose published 2025\u201326 route document is the basis of the prototype's data. OpenStreetMap contributors and the maintainers of the open-source software listed in the references made a working prototype possible at no cost.</p>
+<p style="font-size:12pt;line-height:1.5">We thank the ten college bus users who gave us their time and candid answers during the Empathize phase and again during testing, and the college transport office, whose published 2025\u201326 route document is the basis of the prototype's data. OpenStreetMap contributors and the maintainers of the open-source software the prototype is built on (Next.js, Supabase, Leaflet, OSRM) made a working prototype possible at no cost.</p>
 <p style="font-size:12pt;line-height:1.5">Lastly, we acknowledge the support of our faculty members, friends, and family, who inspired and encouraged us throughout this journey.</p>
 <div style="margin-top:24pt;font-size:12pt">{name_list}</div>
 </section>"""
@@ -825,7 +804,6 @@ def build_html(chapters, annexures, toc_pages: dict[str, str]) -> str:
     toc_rows.append('<tr><td style="padding:4pt 0"></td><td></td></tr>')
     for num, title, _ in chapters:
         toc_rows.append(f'<tr class="ch"><td><div class="tocline"><span>CHAPTER-{num}:&nbsp;&nbsp;{html.escape(title)}</span><span class="leader"></span></div></td><td class="pg">{toc_pages.get(f"{num}. {title.upper()}", "")}</td></tr>')
-    toc_rows.append(f'<tr class="ch"><td><div class="tocline"><span>Annexures</span><span class="leader"></span></div></td><td class="pg">{toc_pages.get("ANNEXURES", "")}</td></tr>')
     contents = f"""
 <section class="page fill middle">
 <h1 class="first" style="margin-bottom:6pt">Contents</h1>
@@ -835,16 +813,9 @@ def build_html(chapters, annexures, toc_pages: dict[str, str]) -> str:
 
     body = []
     for i, (num, title, blocks) in enumerate(chapters):
-        cls = ' class="first"' if i == 0 else ""
+        cls = ' class="first"' if i == 0 else ' class="chapter"'
         body.append(f"<h1{cls}>{num}. {html.escape(title)}</h1>")
         body.append(blocks_html(blocks))
-    body.append(
-        "<h1>Annexures</h1><p>The following supporting documents and evidence are attached:</p>"
-        '<ol class="annex-list"><li>Design Thinking activity sheets (Annexure A), the user feedback form (Annexure C) and the presentation outline (Annexure E).</li>'
-        "<li>Testing records (Annexure B), team contributions with the demonstration and code links (Annexure D) and references (Annexure F).</li></ol>"
-    )
-    for title, blocks in annexures:
-        body.append(f"<h2>{html.escape(title)}</h2>" + blocks_html(blocks))
 
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>{html.escape(C.TITLE_SENTENCE)} \u2013 Design Thinking Lab Project Report</title>
 <style>{css()}</style></head><body>
@@ -935,7 +906,7 @@ def stamp_page_numbers(src: Path, dst: Path, labels: list[str | None]):
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    chapters, annexures = assemble()
+    chapters = assemble()
     html_dir = ROOT / ".cache" / "report"
     html_dir.mkdir(parents=True, exist_ok=True)
     html_path = html_dir / f"{BASENAME}.html"  # intermediate, not committed
@@ -943,11 +914,11 @@ def main():
     pdf_path = OUT_DIR / f"{BASENAME}.pdf"
     docx_path = OUT_DIR / f"{BASENAME}.docx"
 
-    wanted = FRONT_SECTIONS + [f"{n}. {t.upper()}" for n, t, _ in chapters] + ["ANNEXURES"]
+    wanted = FRONT_SECTIONS + [f"{n}. {t.upper()}" for n, t, _ in chapters]
     first_chapter = f"1. {chapters[0][1].upper()}"
 
     # Pass 1: find where every heading lands.
-    html_path.write_text(build_html(chapters, annexures, {}), encoding="utf-8")
+    html_path.write_text(build_html(chapters, {}), encoding="utf-8")
     render_pdf(html_path, raw_pdf)
     pages = heading_pages(raw_pdf, wanted)
     missing = [w for w in wanted if w not in pages]
@@ -959,7 +930,7 @@ def main():
     toc_pages = {title: labels[index] or "" for title, index in pages.items()}
 
     # Pass 2: same layout with the contents filled in, then page numbers.
-    html_path.write_text(build_html(chapters, annexures, toc_pages), encoding="utf-8")
+    html_path.write_text(build_html(chapters, toc_pages), encoding="utf-8")
     render_pdf(html_path, raw_pdf)
     pages2 = heading_pages(raw_pdf, wanted)
     if pages2 != pages:
@@ -967,7 +938,7 @@ def main():
     stamp_page_numbers(raw_pdf, pdf_path, labels)
     raw_pdf.unlink()
 
-    build_docx(chapters, annexures, toc_pages, docx_path)
+    build_docx(chapters, toc_pages, docx_path)
 
     print(json.dumps({"pages": total, "headings": {k: labels[v] for k, v in pages.items()}}, indent=1))
     for path in (pdf_path, docx_path):
