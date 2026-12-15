@@ -2,6 +2,10 @@
 // session as impeccable-scan.cjs). Also reports horizontal overflow.
 //
 //   LD_LIBRARY_PATH="$PWD/.cache/browser/libs/lib:/tmp" node scripts/browser/screenshot.cjs http://localhost:3000 .cache/shots home@390 login@390 ...
+//
+// Append "!driver" or "!admin" to a page spec to sign in with that role
+// (mocked assignment); set SHOT_VIEWPORT=1 to capture the first screen only
+// instead of the full page, and SHOT_SCALE=2 for 2x images.
 const fs = require("fs");
 const path = require("path");
 const { parsePages, launch, openPage } = require("./pages.cjs");
@@ -19,7 +23,7 @@ const PAGES = parsePages(process.argv.length > 4 ? process.argv.slice(4) : ["hom
     const { context, page, errors } = await openPage(browser, BASE, spec);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     const file = path.join(OUT, `${spec.name}-${spec.width}.png`);
-    await page.screenshot({ path: file, fullPage: true });
+    await page.screenshot({ path: file, fullPage: process.env.SHOT_VIEWPORT !== "1" });
     console.log(`${file}  overflow=${overflow}px${errors.length ? `  errors: ${errors.join(" | ")}` : ""}`);
     await context.close();
     await browser.close();

@@ -8,12 +8,15 @@ const BROWSER_MODULES = path.join(ROOT, ".cache/browser/node_modules");
 const { chromium } = require(path.join(BROWSER_MODULES, "playwright-core"));
 const sparticuz = require(path.join(BROWSER_MODULES, "@sparticuz/chromium"));
 
-const ROUTES = { home: "/", login: "/login", signup: "/signup", dashboard: "/dashboard", routes: "/routes", track: "/track", notifications: "/notifications", "bus-details": "/bus-details", profile: "/profile" };
+const ROUTES = { home: "/", login: "/login", signup: "/signup", dashboard: "/dashboard", routes: "/routes", track: "/track", notifications: "/notifications", "bus-details": "/bus-details", profile: "/profile", driver: "/driver", admin: "/admin" };
 
 function parsePages(specs) {
   return specs.map((spec) => {
-    const [name, width] = spec.split("@");
-    return { name, path: ROUTES[name] || name, width: Number(width || 390), signedIn: !["home", "login", "signup"].includes(name) };
+    // "name@width" or "name@width!role" (role defaults to student; driver and
+    // admin get a mocked bus assignment so their screens render populated).
+    const [head, role] = spec.split("!");
+    const [name, width] = head.split("@");
+    return { name, path: ROUTES[name] || name, width: Number(width || 390), signedIn: !["home", "login", "signup"].includes(name), role: role || "student" };
   });
 }
 
@@ -46,22 +49,37 @@ async function openPage(browser, base, spec) {
   const phone = spec.width < 800;
   const context = await browser.newContext({
     viewport: { width: spec.width, height: phone ? 844 : 800 },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: Number(process.env.SHOT_SCALE || 1),
     isMobile: phone,
     hasTouch: phone,
   });
   const session = fakeSession();
+  const role = spec.role || "student";
+  const name = role === "driver" ? "Test Driver" : role === "admin" ? "Test Admin" : "Test Student";
+  // Placeholder vehicles for the driver and admin screens; the first one is
+  // assigned to the signed-in driver so /driver renders the trip controls.
+  const buses = ["route-01", "route-02", "route-03", "route-04"].map((routeId, index) => ({
+    id: `bus-sim0${index + 1}`,
+    bus_number: `SIM-0${index + 1}`,
+    assigned_route_id: routeId,
+    driver_id: role === "driver" && index === 0 ? session.user.id : null,
+    capacity: 40,
+    status: "active",
+    model: "College coach",
+  }));
+  const backendData = { buses };
   await context.route(/fake\.supabase\.co\//, (route) => {
     const url = route.request().url();
     const json = (body) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
     if (url.includes("/auth/v1/user")) return json(session.user);
     if (url.includes("/auth/v1/settings")) return json({ external: { email: true, google: false }, disable_signup: false });
-    if (url.includes("/rest/v1/profiles")) return json({ id: session.user.id, name: "Test Student", role: "student" });
+    if (url.includes("/rest/v1/profiles")) return json({ id: session.user.id, name, role });
+    if (url.includes("/rest/v1/buses")) return json(role === "driver" ? { id: buses[0].id, assigned_route_id: buses[0].assigned_route_id } : []);
     if (url.includes("/rest/v1/")) return json([]);
     return json({});
   });
   await context.route(/tile\.openstreetmap\.org|\/api\/road-route/, (route) => route.abort());
-  await context.route(/\/api\/admin/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: {} }) }));
+  await context.route(/\/api\/admin/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: backendData }) }));
   if (spec.signedIn) {
     await context.addInitScript((s) => window.localStorage.setItem("sb-fake-auth-token", JSON.stringify(s)), session);
   }
