@@ -30,9 +30,19 @@ import content as C  # noqa: E402
 OUT_DIR = ROOT / "docs" / "report"
 BASENAME = "BusTrack-Design-Thinking-Lab-Report"
 FONT_DIR = ROOT / ".cache" / "report" / "node_modules" / "@fontsource"
-TEXT_WIDTH_IN = 6.0  # A4 minus 3.17 cm left and 2.54 cm right margins
+TEXT_WIDTH_IN = 6.7  # A4 with the format's 1.9 cm margins
+LOGO = "docs/report/assets/liet-logo.png"
+SDG_ICON = "docs/report/assets/sdg/sdg-{:02d}.png"
+SDG_MAPPED = {4, 9, 11}
 
-FRONT_SECTIONS = ["CERTIFICATE", "DECLARATION BY THE CANDIDATES", "ACKNOWLEDGEMENT", "ABSTRACT", "CONTENTS"]
+FRONT_SECTIONS = ["CERTIFICATE", "DECLARATION BY THE CANDIDATES", "ACKNOWLEDGMENT", "ABSTRACT", "CONTENTS"]
+FRONT_LABELS = {
+    "CERTIFICATE": "Certificate",
+    "DECLARATION BY THE CANDIDATES": "Declaration",
+    "ACKNOWLEDGMENT": "Acknowledgement",
+    "ABSTRACT": "Abstract",
+    "CONTENTS": "Contents",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -116,9 +126,9 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
     # ---- page and styles ----
     section = doc.sections[0]
     section.page_width, section.page_height = Cm(21.0), Cm(29.7)
-    section.top_margin = section.bottom_margin = Cm(2.54)
-    section.left_margin, section.right_margin = Cm(3.17), Cm(2.54)
-    section.footer_distance = Cm(1.25)
+    section.top_margin = section.bottom_margin = Cm(1.9)
+    section.left_margin = section.right_margin = Cm(1.9)
+    section.footer_distance = Cm(0.9)
 
     def set_font(style, name="Times New Roman", size=12, bold=None, italic=None, color=None):
         style.font.name = name
@@ -137,8 +147,8 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
         style.font.color.rgb = RGBColor(0, 0, 0) if color is None else color
 
     normal = doc.styles["Normal"]
-    set_font(normal)
-    normal.paragraph_format.line_spacing = 1.5
+    set_font(normal, size=11.5)
+    normal.paragraph_format.line_spacing = 1.15
     normal.paragraph_format.space_after = Pt(6)
     normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
@@ -307,13 +317,12 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
             elif kind == "table":
                 columns, rows, widths = data["columns"], data["rows"], data.get("widths")
                 if data.get("caption"):
-                    para(f"**{data['number']}:** {data['caption']}", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, italic=False, space_after=4, line_spacing=1.15, keep_next=True)
+                    para(f"*{data['number']}: {data['caption']}*", align=WD_ALIGN_PARAGRAPH.CENTER, size=10, space_after=4, line_spacing=1.15, keep_next=True)
                 table = doc.add_table(rows=1 + len(rows), cols=len(columns))
                 table.style = doc.styles["Table Grid"]
                 table.alignment = WD_TABLE_ALIGNMENT.CENTER
                 for idx, name in enumerate(columns):
-                    set_cell_text(table.rows[0].cells[idx], name, bold=True)
-                    shade(table.rows[0].cells[idx])
+                    set_cell_text(table.rows[0].cells[idx], name, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
                 for r, row in enumerate(rows, start=1):
                     for idx, value in enumerate(row):
                         set_cell_text(table.rows[r].cells[idx], str(value))
@@ -334,7 +343,7 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
                 paragraph.paragraph_format.keep_with_next = True
                 paragraph.paragraph_format.space_after = Pt(2)
                 paragraph.add_run().add_picture(str(ROOT / data["path"]), width=Inches(width))
-                para(f"**{data['number']}:** {data['caption']}", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, space_after=12, line_spacing=1.15)
+                para(f"*{data['number']}: {data['caption']}*", align=WD_ALIGN_PARAGRAPH.CENTER, size=10, space_after=12, line_spacing=1.15)
             elif kind == "figure_row":
                 items = data["items"]
                 height = float(data.get("height", 3.6))
@@ -350,7 +359,7 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
                     paragraph.add_run().add_picture(str(ROOT / path), height=Inches(height))
                     prefix = f"({chr(97 + idx)}) " if len(items) > 1 else ""
                     set_cell_text(table.rows[1].cells[idx], f"{prefix}{label}", size=10, align=WD_ALIGN_PARAGRAPH.CENTER)
-                para(f"**{data['number']}:** {data['caption']}", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, space_after=12, line_spacing=1.15)
+                para(f"*{data['number']}: {data['caption']}*", align=WD_ALIGN_PARAGRAPH.CENTER, size=10, space_after=12, line_spacing=1.15)
             elif kind == "pre":
                 paragraph = doc.add_paragraph()
                 pf = paragraph.paragraph_format
@@ -369,28 +378,36 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
             elif kind == "note":
                 para(data, italic=True, size=11)
             elif kind == "evidence":
-                para(f"*{data}*", size=11, space_before=4)
+                label, _, rest = data.partition(":")
+                para(f"**{label}:**{rest}", space_before=6)
             else:
                 raise ValueError(f"unknown block {kind}")
 
     # ======================= COVER =======================
-    centered(C.TITLE, size=20, bold=True, space_after=30, space_before=36)
-    centered("Design Thinking Lab Project Report", size=14, bold=True, space_after=4)
-    centered("submitted in partial fulfilment of the requirements of the", size=12, space_after=2)
-    centered(C.PROGRAMME, size=13, bold=True, space_after=2)
-    centered("in", size=12, space_after=2)
-    centered(C.DEPARTMENT, size=13, bold=True, space_after=40)
-    centered("By", size=12, italic=True, space_after=6)
+    def logo(width_cm, space_after=6, space_before=0):
+        paragraph = doc.add_paragraph()
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        paragraph.paragraph_format.space_after = Pt(space_after)
+        paragraph.paragraph_format.space_before = Pt(space_before)
+        paragraph.add_run().add_picture(str(ROOT / LOGO), width=Cm(width_cm))
+
+    centered(C.TITLE, size=16, bold=True, space_after=26, space_before=6)
+    centered("Design Thinking Lab Project Report", size=16, space_after=12)
+    centered(C.PROGRAMME, size=16, bold=True, space_after=8)
+    centered("in", size=16, space_after=8)
+    centered(f"Department of {C.DEPARTMENT}", size=16, bold=True, space_after=14)
+    centered("By", size=16, space_after=10)
     for name, roll in C.STUDENTS:
-        centered(f"Mr. {name} ({roll})", size=12.5, bold=True, space_after=4)
-    centered("Under the Guidance of", size=12, italic=True, space_after=4, space_before=40)
-    centered(C.GUIDE, size=13, bold=True, space_after=2)
-    centered(C.GUIDE_DESIGNATION, size=12, space_after=48)
-    centered(C.DEPARTMENT_UPPER, size=13, bold=True, space_after=2)
-    centered(C.INSTITUTE, size=14, bold=True, space_after=2)
+        centered(f"{name} ({roll})", size=14, bold=True, space_after=4)
+    centered("Under the Guidance of", size=16, space_before=16, space_after=2)
+    centered(C.GUIDE, size=16, bold=True, space_after=2)
+    centered(C.GUIDE_DESIGNATION, size=16, space_after=18)
+    logo(3.6, space_after=14)
+    centered(f"Department of {C.DEPARTMENT}", size=14, bold=True, space_after=0)
+    centered(C.INSTITUTE, size=14, bold=True, space_after=0)
     for line in C.INSTITUTE_SUB:
-        centered(line, size=11.5, space_after=1)
-    centered(C.YEAR, size=12.5, bold=True, space_before=10, space_after=0)
+        centered(line, size=14, bold=True, space_after=0)
+    centered(C.YEAR, size=14, bold=True, space_before=14, space_after=0)
 
     # ======================= FRONT MATTER SECTION =======================
     front = doc.add_section(WD_SECTION.NEW_PAGE)
@@ -399,10 +416,11 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
     footer_page_number(front)
 
     def institute_header():
-        centered(C.INSTITUTE, size=13, bold=True, space_after=0)
+        logo(2.7, space_after=8)
+        centered(C.INSTITUTE, size=15, bold=True, space_after=2)
         for line in C.INSTITUTE_SUB:
-            centered(line, size=11, space_after=0)
-        centered(f"Department of {C.DEPARTMENT}", size=12, bold=True, space_before=6, space_after=18)
+            centered(line, size=12, bold=True, space_after=2)
+        centered(f"Department of {C.DEPARTMENT}", size=16, bold=True, space_before=4, space_after=30)
 
     def signature_table(entries, top_space=36):
         para("", space_after=top_space)
@@ -422,37 +440,41 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
                 add_runs(paragraph, designation, size=10.5)
 
     # CERTIFICATE
+    institute_header()
     h = heading1("CERTIFICATE")
     h.paragraph_format.page_break_before = False
-    institute_header()
-    names = ", ".join(f"Mr. {n} ({r})" for n, r in C.STUDENTS[:-1]) + f" and Mr. {C.STUDENTS[-1][0]} ({C.STUDENTS[-1][1]})"
+    names = ", ".join(f"{n} ({r})" for n, r in C.STUDENTS)
     para(
-        f"This is to certify that the Design Thinking Lab Project Report entitled **\u201c{C.TITLE_SENTENCE}\u201d** being submitted by "
-        f"{names}, students of {C.CLASS}, in partial fulfilment of the requirements of the degree of {C.PROGRAMME} in "
-        f"{C.DEPARTMENT}, is a record of bonafide work carried out by them under my guidance and supervision during the "
-        f"academic year 2026\u201327."
+        f"This is to certify that the Design Thinking Lab Project Report entitled \u201c{C.TITLE_SENTENCE}\u201d is being "
+        f"submitted by {names}, in partial fulfilment of the requirements of the Design Thinking Lab during the academic "
+        f"year 2026\u20132027, under the guidance of {C.GUIDE}, {C.GUIDE_DESIGNATION}.",
+        size=14, bold=True, line_spacing=1.5,
     )
-    para("The results embodied in this report have not been submitted to any other university or institute for the award of any degree or diploma.")
-    signature_table([(C.GUIDE, f"{C.GUIDE_DESIGNATION}\nInternal Guide"), ("Internal Examiner", ""), ("External Examiner", "")])
-    para("Place: Hyderabad", space_before=36, space_after=0, align=WD_ALIGN_PARAGRAPH.LEFT)
-    para("Date: ____________________", align=WD_ALIGN_PARAGRAPH.LEFT)
+    para("", space_after=60)
+    table = doc.add_table(rows=1, cols=2)
+    hide_borders(table)
+    set_cell_text(table.rows[0].cells[0], f"Internal Examiner\n{C.GUIDE}\n{C.GUIDE_DESIGNATION}", size=14, bold=True)
+    set_cell_text(table.rows[0].cells[1], "External Examiner", size=14, bold=True, align=WD_ALIGN_PARAGRAPH.RIGHT)
 
     # DECLARATION
-    heading1("DECLARATION BY THE CANDIDATES")
+    page_break()
     institute_header()
+    h = heading1("DECLARATION BY THE CANDIDATES")
+    h.paragraph_format.page_break_before = False
     para(
-        f"We, {names}, hereby declare that the Design Thinking Lab Project report entitled **\u201c{C.TITLE_SENTENCE}\u201d** "
-        f"is carried out under the guidance of **{C.GUIDE}, {C.GUIDE_DESIGNATION}**, Lords Institute of Engineering and "
-        f"Technology, Hyderabad, as part of the Design Thinking Lab of the {C.PROGRAMME} programme in {C.DEPARTMENT}."
+        f"We, {names}, hereby declare that the Design Thinking Lab Project Report entitled \u201c{C.TITLE_SENTENCE}\u201d "
+        f"has been prepared by our team under the guidance of {C.GUIDE}, {C.GUIDE_DESIGNATION}, Lords Institute of "
+        f"Engineering and Technology, Hyderabad, as part of the Design Thinking Lab of the {C.PROGRAMME} programme, "
+        f"Department of {C.DEPARTMENT}.",
+        line_spacing=1.5,
     )
-    para("This is a record of bonafide work carried out by us and the results embodied in this project have not been reproduced or copied from any source. The user research, design process, prototype, tests and documentation described here are our own work, and material taken from published sources is acknowledged in the references.")
-    signature_table([(f"{n}\n({r})", "") for n, r in C.STUDENTS[:3]], top_space=30)
-    signature_table([(f"{n}\n({r})", "") for n, r in C.STUDENTS[3:]], top_space=12)
-    para("Place: Hyderabad", space_before=36, space_after=0, align=WD_ALIGN_PARAGRAPH.LEFT)
-    para("Date: ____________________", align=WD_ALIGN_PARAGRAPH.LEFT)
+    para("This is a record of bonafide work carried out by us and the results embodied in this project have not been reproduced or copied from any source.", line_spacing=1.5)
+    para("", space_after=36)
+    for name, roll in C.STUDENTS:
+        para(f"**{name}** ({roll})", align=WD_ALIGN_PARAGRAPH.LEFT, space_after=2, line_spacing=1.3)
 
-    # ACKNOWLEDGEMENT
-    heading1("ACKNOWLEDGEMENT")
+    # ACKNOWLEDGMENT
+    heading1("ACKNOWLEDGMENT")
     para(
         f"We would like to thank **{C.GUIDE}, {C.GUIDE_DESIGNATION}**, Lords Institute of Engineering and Technology, "
         f"Hyderabad, our project internal guide, for his guidance and help. His insight during the course of our research, "
@@ -472,74 +494,61 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
     para("Lastly, we acknowledge the support of our faculty members, friends and families, who inspired and encouraged us throughout this journey.")
     para("", space_after=18)
     for name, roll in C.STUDENTS:
-        para(f"**{name}** ({roll})", align=WD_ALIGN_PARAGRAPH.RIGHT, space_after=0, line_spacing=1.3)
+        para(f"**{name}** ({roll})", align=WD_ALIGN_PARAGRAPH.LEFT, space_after=2, line_spacing=1.3)
 
     # ABSTRACT
     heading1("ABSTRACT")
     render_blocks(C.ABSTRACT)
     page_break()
-    centered("SUSTAINABLE DEVELOPMENT GOALS MAPPED", size=16, bold=True, space_after=18)
-    para("The project contributes to the following United Nations Sustainable Development Goals.", space_after=10)
-    table = doc.add_table(rows=1 + len(C.SDG_ROWS), cols=2)
+    para("", space_after=120)
+    centered("Sustainable Development Goals Mapped", size=16, bold=True, space_after=24)
+    table = doc.add_table(rows=7, cols=6)
     table.style = doc.styles["Table Grid"]
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    set_cell_text(table.rows[0].cells[0], "SDG", bold=True)
-    set_cell_text(table.rows[0].cells[1], "Mapped", bold=True)
-    shade(table.rows[0].cells[0])
-    shade(table.rows[0].cells[1])
-    for r, (sdg, mapped) in enumerate(C.SDG_ROWS, start=1):
-        set_cell_text(table.rows[r].cells[0], f"**{sdg}**")
-        set_cell_text(table.rows[r].cells[1], mapped)
-    set_col_widths(table, [2.0, 4.0])
+    for col in range(3):
+        set_cell_text(table.rows[0].cells[col * 2], "SDG", size=12, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+        set_cell_text(table.rows[0].cells[col * 2 + 1], "Mapped", size=12, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+    for goal in range(1, 18):
+        col, row = divmod(goal - 1, 6)
+        cell = table.rows[row + 1].cells[col * 2]
+        cell.text = ""
+        paragraph = cell.paragraphs[0]
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        paragraph.paragraph_format.space_after = Pt(2)
+        paragraph.paragraph_format.space_before = Pt(2)
+        paragraph.add_run().add_picture(str(ROOT / SDG_ICON.format(goal)), width=Cm(2.3))
+        set_cell_text(table.rows[row + 1].cells[col * 2 + 1], "Yes" if goal in SDG_MAPPED else "", size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
+    set_col_widths(table, [1.1, 0.85, 1.1, 0.85, 1.1, 0.85])
+    para("", space_after=10)
+    para("Mapped goals: " + "; ".join(sdg for sdg, _ in C.SDG_ROWS) + ".", size=11)
+    for sdg, mapped in C.SDG_ROWS:
+        para(f"**{sdg}:** {mapped}", size=11, space_after=3)
 
-    # CONTENTS (Word TOC field with pre-computed result)
+    # CONTENTS
     heading1("CONTENTS")
-    toc_entries = []
-    for title in FRONT_SECTIONS:
-        toc_entries.append((title.title().replace("By The", "by the"), toc_pages.get(title, "")))
-    for num, title, _ in chapters:
-        toc_entries.append((f"CHAPTER-{num}: {title}", toc_pages.get(f"CHAPTER {num}: {title.upper()}", "")))
-    toc_entries.append(("Conclusion", toc_pages.get("CONCLUSION", "")))
-    toc_entries.append(("References", toc_pages.get("REFERENCES", "")))
-    toc_entries.append(("Annexures", toc_pages.get("ANNEXURES", "")))
-
-    header_par = para("", space_after=6)
+    header_par = para("", space_after=10)
     header_par.paragraph_format.tab_stops.add_tab_stop(Inches(TEXT_WIDTH_IN), WD_TAB_ALIGNMENT.RIGHT)
-    run = header_par.add_run("Section\tPage No.")
+    run = header_par.add_run("\tPage. No")
     run.bold = True
+    run.font.size = Pt(14)
 
-    def toc_paragraph(text, page, first=False, last=False):
+    def toc_line(text, page, bold=False, size=12, space_after=6):
         paragraph = doc.add_paragraph()
         pf = paragraph.paragraph_format
-        pf.space_after = Pt(4)
-        pf.line_spacing = 1.4
+        pf.space_after = Pt(space_after)
+        pf.line_spacing = 1.2
         pf.tab_stops.add_tab_stop(Inches(TEXT_WIDTH_IN), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
         paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        if first:
-            r = paragraph.add_run()
-            begin = OxmlElement("w:fldChar")
-            begin.set(qn("w:fldCharType"), "begin")
-            r._r.append(begin)
-            r2 = paragraph.add_run()
-            instr = OxmlElement("w:instrText")
-            instr.set(qn("xml:space"), "preserve")
-            instr.text = ' TOC \\o "1-1" \\h \\z \\u '
-            r2._r.append(instr)
-            r3 = paragraph.add_run()
-            sep = OxmlElement("w:fldChar")
-            sep.set(qn("w:fldCharType"), "separate")
-            r3._r.append(sep)
-        paragraph.add_run(f"{text}\t{page}")
-        if last:
-            r = paragraph.add_run()
-            end = OxmlElement("w:fldChar")
-            end.set(qn("w:fldCharType"), "end")
-            r._r.append(end)
-        return paragraph
+        r = paragraph.add_run(f"{text}\t{page}")
+        r.bold = bold
+        r.font.size = Pt(size)
 
-    for i, (text, page) in enumerate(toc_entries):
-        toc_paragraph(text, page, first=(i == 0), last=(i == len(toc_entries) - 1))
-    para("Page numbers are those of the PDF edition; after editing this document in Word, right-click the list and choose \u201cUpdate Field\u201d to refresh them.", size=10, italic=True, space_before=10)
+    for title in FRONT_SECTIONS:
+        toc_line(FRONT_LABELS[title], toc_pages.get(title, ""))
+    para("", space_after=4)
+    for num, title, _ in chapters:
+        toc_line(f"CHAPTER-{num}:  {title}", toc_pages.get(f"{num}. {title.upper()}", ""), bold=True, size=14, space_after=8)
+    toc_line("Annexures", toc_pages.get("ANNEXURES", ""), bold=True, size=14)
 
     # ======================= BODY SECTION =======================
     body = doc.add_section(WD_SECTION.NEW_PAGE)
@@ -548,31 +557,24 @@ def build_docx(chapters, annexures, toc_pages: dict[str, str], out_path: Path):
 
     first = True
     for num, title, blocks in chapters:
-        h = heading1(f"CHAPTER {num}: {title.upper()}")
+        h = heading1(f"{num}. {title.upper()}")
         if first:
             h.paragraph_format.page_break_before = False
             first = False
         render_blocks(blocks)
 
-    heading1("CONCLUSION")
-    render_blocks(C.CONCLUSION)
-
-    heading1("REFERENCES")
-    for i, ref in enumerate(C.REFERENCES, start=1):
+    heading1("ANNEXURES")
+    para("The following supporting documents and evidence are attached:", space_after=4)
+    for i, item in enumerate(["Design Thinking activity sheets (Annexure A), the user feedback form (Annexure C) and the presentation outline (Annexure E).", "Testing records (Annexure B), team contributions with the demonstration and code links (Annexure D) and references (Annexure F)."], start=1):
         paragraph = doc.add_paragraph()
         pf = paragraph.paragraph_format
-        pf.left_indent = Inches(0.45)
-        pf.first_line_indent = Inches(-0.45)
-        pf.space_after = Pt(4)
-        pf.line_spacing = 1.25
-        pf.tab_stops.add_tab_stop(Inches(0.45))
-        paragraph.add_run(f"[{i}]\t")
-        add_runs(paragraph, ref, size=11.5)
-
-    heading1("ANNEXURES")
-    para("The following supporting documents and evidence are attached: the activity sheets of the Empathize phase, the testing records, the user feedback form, the team contributions with the demonstration and code links, and the outline of the presentation.", space_after=10)
+        pf.left_indent = Inches(0.4)
+        pf.first_line_indent = Inches(-0.3)
+        pf.space_after = Pt(3)
+        pf.tab_stops.add_tab_stop(Inches(0.4))
+        paragraph.add_run(f"{i}.\t{item}")
     for title, blocks in annexures:
-        doc.add_heading(title, level=2)
+        doc.add_heading(title.upper().replace("\u2013", "\u2013"), level=2)
         render_blocks(blocks)
 
     doc.core_properties.title = f"{C.TITLE_SENTENCE} \u2013 Design Thinking Lab Project Report"
@@ -599,23 +601,25 @@ def css():
                 faces.append(font_face("Report", "tinos", weight, style))
         faces.append(font_face("ReportMono", "cousine", "400", "normal"))
     return "\n".join(faces) + """
-@page { size: A4; margin: 25mm 25mm 25mm 32mm; }
+@page { size: A4; margin: 20mm 20mm 20mm 20mm; }
 html, body { margin: 0; padding: 0; }
-body { font-family: "Report", "Times New Roman", serif; font-size: 12pt; line-height: 1.5; color: #000; }
+body { font-family: "Report", "Times New Roman", serif; font-size: 11.5pt; line-height: 1.35; color: #000; }
 p { margin: 0 0 6pt 0; text-align: justify; orphans: 2; widows: 2; }
-h1 { font-size: 16pt; font-weight: 700; text-align: center; margin: 0 0 18pt 0; page-break-before: always; page-break-after: avoid; text-transform: uppercase; }
+h1 { font-size: 16pt; font-weight: 700; text-align: center; margin: 0 0 16pt 0; page-break-before: always; page-break-after: avoid; text-transform: uppercase; }
 h1.first { page-break-before: auto; }
 h2 { font-size: 14pt; font-weight: 700; margin: 14pt 0 6pt 0; page-break-after: avoid; text-align: left; }
 h3 { font-size: 12pt; font-weight: 700; margin: 10pt 0 4pt 0; page-break-after: avoid; text-align: left; }
-ul, ol { margin: 0 0 8pt 0; padding-left: 0.4in; }
+ul, ol { margin: 0 0 8pt 0; padding-left: 0.35in; }
 li { margin: 0 0 3pt 0; line-height: 1.3; text-align: justify; }
 table { border-collapse: collapse; width: 100%; margin: 0 0 10pt 0; font-size: 10.5pt; line-height: 1.2; page-break-inside: auto; }
 th, td { border: 0.75pt solid #000; padding: 3pt 5pt; vertical-align: top; text-align: left; }
-th { background: #d9e2f3; font-weight: 700; }
+th { font-weight: 700; text-align: center; }
 tr { page-break-inside: avoid; }
 thead { display: table-header-group; }
-.caption { font-size: 11pt; text-align: center; margin: 2pt 0 12pt 0; line-height: 1.15; }
-.tcaption { font-size: 11pt; text-align: center; margin: 6pt 0 4pt 0; line-height: 1.15; page-break-after: avoid; }
+.caption { font-size: 10pt; font-style: italic; text-align: center; margin: 2pt 0 12pt 0; line-height: 1.15; }
+.caption b { font-weight: 400; }
+.tcaption { font-size: 10pt; font-style: italic; text-align: center; margin: 6pt 0 4pt 0; line-height: 1.15; page-break-after: avoid; }
+.tcaption b { font-weight: 400; }
 figure { margin: 6pt 0 0 0; text-align: center; page-break-inside: avoid; }
 figure img { max-width: 100%; height: auto; }
 .row { display: flex; justify-content: center; gap: 10pt; align-items: flex-start; page-break-inside: avoid; }
@@ -623,22 +627,31 @@ figure img { max-width: 100%; height: auto; }
 .row .cell img { display: block; margin: 0 auto 3pt auto; border: 0.5pt solid #bbb; }
 pre { font-family: "ReportMono", "Courier New", monospace; font-size: 8.5pt; line-height: 1.25; margin: 0 0 8pt 0.2in; white-space: pre-wrap; }
 code { font-family: "ReportMono", "Courier New", monospace; font-size: 10.5pt; }
-.evidence { font-style: italic; font-size: 11pt; margin-top: 4pt; }
+.evidence { margin-top: 6pt; }
 .note { font-style: italic; font-size: 11pt; }
 .page { page-break-after: always; }
-.cover { text-align: center; display: flex; flex-direction: column; justify-content: space-between; height: 246mm; box-sizing: border-box; padding-top: 10mm; }
-.cover p { text-align: center; margin: 0; line-height: 1.25; }
-.center { text-align: center; }
+.fill { height: 256mm; box-sizing: border-box; display: flex; flex-direction: column; }
+.fill.middle { justify-content: center; }
+.fill.between { justify-content: space-between; }
+.push { margin-top: auto; }
+.cover p, .center { text-align: center; margin: 0; line-height: 1.25; }
 .right { text-align: right; }
-.sig { width: 100%; border: none; margin-top: 36pt; }
-.sig td { border: none; text-align: center; font-size: 11pt; vertical-align: top; }
+.header p { text-align: center; margin: 0; line-height: 1.2; }
 .toc { width: 100%; border: none; font-size: 12pt; }
-.toc td { border: none; padding: 2pt 0; }
+.toc td { border: none; padding: 3pt 0; }
 .toc td.pg { text-align: right; width: 0.7in; }
 .toc .tocline { display: flex; align-items: baseline; }
 .toc .leader { flex: 1; border-bottom: 1pt dotted #000; margin: 0 4pt 3pt 4pt; }
-.refs { padding-left: 0.45in; }
-.refs li { font-size: 11.5pt; line-height: 1.25; margin-bottom: 4pt; }
+.toc tr.ch td { font-weight: 700; font-size: 14pt; padding: 4pt 0; }
+.sdg { width: auto; margin: 0 auto 14pt auto; font-size: 11pt; }
+.sdg th { font-size: 12pt; padding: 4pt 10pt; }
+.sdg td { text-align: center; vertical-align: middle; padding: 3pt 8pt; }
+.sdg td.icon { padding: 3pt 6pt; }
+.sdg img { display: block; width: 64pt; height: auto; }
+.sdg td.yes { font-size: 11pt; width: 0.6in; }
+.refs { padding-left: 0.4in; }
+.refs li { font-size: 11pt; line-height: 1.25; margin-bottom: 4pt; }
+.annex-list { padding-left: 0.4in; margin-bottom: 10pt; }
 """
 
 
@@ -704,134 +717,138 @@ def blocks_html(blocks) -> str:
         elif kind == "note":
             parts.append(f'<p class="note">{inline_html(data)}</p>')
         elif kind == "evidence":
-            parts.append(f'<p class="evidence">{inline_html(data)}</p>')
+            label, _, rest = data.partition(":")
+            parts.append(f'<p class="evidence"><b>{html.escape(label)}:</b>{inline_html(rest)}</p>')
         else:
             raise ValueError(kind)
     return "\n".join(parts)
 
 
 def build_html(chapters, annexures, toc_pages: dict[str, str]) -> str:
-    names = ", ".join(f"Mr. {n} ({r})" for n, r in C.STUDENTS[:-1]) + f" and Mr. {C.STUDENTS[-1][0]} ({C.STUDENTS[-1][1]})"
-    inst_sub = "".join(f"<p>{html.escape(l)}</p>" for l in C.INSTITUTE_SUB)
+    names = ", ".join(f"{html.escape(n)} ({r})" for n, r in C.STUDENTS)
+    logo = img_src(LOGO)
 
-    def institute_header():
+    def header(logo_pt):
         return (
-            f'<p class="center" style="font-size:13pt"><b>{C.INSTITUTE}</b></p>'
-            + "".join(f'<p class="center" style="font-size:11pt;margin:0">{html.escape(l)}</p>' for l in C.INSTITUTE_SUB)
-            + f'<p class="center" style="margin:6pt 0 18pt 0"><b>Department of {C.DEPARTMENT}</b></p>'
+            f'<div class="header"><p><img src="{logo}" style="width:{logo_pt}pt;height:auto;margin-bottom:6pt"></p>'
+            f'<p style="font-size:15pt;font-weight:700">{C.INSTITUTE}</p>'
+            + "".join(f'<p style="font-size:12pt;font-weight:700">{html.escape(l)}</p>' for l in C.INSTITUTE_SUB)
+            + f'<p style="font-size:16pt;font-weight:700;margin:6pt 0 28pt 0">Department of {C.DEPARTMENT}</p></div>'
         )
 
-    def sig(entries):
-        def lines(text):
-            return "<br>".join(inline_html(part) for part in text.split("\n"))
-        tds = "".join(f"<td>_______________________<br><b>{lines(n)}</b>" + (f"<br>{lines(d)}" if d else "") + "</td>" for n, d in entries)
-        return f'<table class="sig"><tr>{tds}</tr></table>'
+    name_list = "".join(f'<p style="text-align:left;margin:0 0 3pt 0"><b>{html.escape(n)}</b> ({r})</p>' for n, r in C.STUDENTS)
 
-    guide_lines = C.GUIDE_DESIGNATION + "\nInternal Guide"
-    cert_sig = sig([(C.GUIDE, guide_lines), ("Internal Examiner", ""), ("External Examiner", "")])
-    decl_sig_1 = sig([(f"{n}\n({r})", "") for n, r in C.STUDENTS[:3]])
-    decl_sig_2 = sig([(f"{n}\n({r})", "") for n, r in C.STUDENTS[3:]])
     cover = f"""
-<section class="page cover">
+<section class="page cover fill between">
 <div>
-<p style="font-size:20pt;font-weight:700;margin:0 0 30pt 0;line-height:1.3">{html.escape(C.TITLE)}</p>
-<p style="font-size:14pt;font-weight:700">Design Thinking Lab Project Report</p>
-<p>submitted in partial fulfilment of the requirements of the</p>
-<p style="font-size:13pt;font-weight:700">{C.PROGRAMME}</p>
-<p>in</p>
-<p style="font-size:13pt;font-weight:700">{C.DEPARTMENT}</p>
+<p style="font-size:16pt;font-weight:700;margin:0 0 26pt 0;line-height:1.3">{html.escape(C.TITLE)}</p>
+<p style="font-size:16pt;margin-bottom:12pt">Design Thinking Lab Project Report</p>
+<p style="font-size:16pt;font-weight:700;margin-bottom:8pt">{C.PROGRAMME}</p>
+<p style="font-size:16pt;margin-bottom:8pt">in</p>
+<p style="font-size:16pt;font-weight:700">Department of {C.DEPARTMENT}</p>
 </div>
 <div>
-<p style="margin-bottom:6pt"><i>By</i></p>
-{"".join(f'<p style="font-size:12.5pt;font-weight:700;line-height:1.4">Mr. {html.escape(n)} ({r})</p>' for n, r in C.STUDENTS)}
+<p style="font-size:16pt;margin-bottom:10pt">By</p>
+{"".join(f'<p style="font-size:14pt;font-weight:700;line-height:1.45">{html.escape(n)} ({r})</p>' for n, r in C.STUDENTS)}
 </div>
 <div>
-<p style="margin-bottom:4pt"><i>Under the Guidance of</i></p>
-<p style="font-size:13pt;font-weight:700">{C.GUIDE}</p>
-<p>{html.escape(C.GUIDE_DESIGNATION)}</p>
+<p style="font-size:16pt;margin-bottom:2pt">Under the Guidance of</p>
+<p style="font-size:16pt;font-weight:700">{C.GUIDE}</p>
+<p style="font-size:16pt">{html.escape(C.GUIDE_DESIGNATION)}</p>
 </div>
+<p><img src="{logo}" style="width:103pt;height:auto"></p>
 <div>
-<p style="font-size:13pt;font-weight:700">{C.DEPARTMENT_UPPER}</p>
+<p style="font-size:14pt;font-weight:700">Department of {C.DEPARTMENT}</p>
 <p style="font-size:14pt;font-weight:700">{C.INSTITUTE}</p>
-{inst_sub}
-<p style="font-size:12.5pt;font-weight:700;margin-top:10pt">{C.YEAR}</p>
+{"".join(f'<p style="font-size:14pt;font-weight:700">{html.escape(l)}</p>' for l in C.INSTITUTE_SUB)}
+<p style="font-size:14pt;font-weight:700;margin-top:14pt">{C.YEAR}</p>
 </div>
 </section>"""
 
     certificate = f"""
-<section class="page">
-<h1 class="first">Certificate</h1>
-{institute_header()}
-<p>This is to certify that the Design Thinking Lab Project Report entitled <b>\u201c{html.escape(C.TITLE_SENTENCE)}\u201d</b> being submitted by {names}, students of {C.CLASS}, in partial fulfilment of the requirements of the degree of {C.PROGRAMME} in {C.DEPARTMENT}, is a record of bonafide work carried out by them under my guidance and supervision during the academic year 2026\u201327.</p>
-<p>The results embodied in this report have not been submitted to any other university or institute for the award of any degree or diploma.</p>
-{cert_sig}
-<p style="margin-top:36pt">Place: Hyderabad</p>
-<p>Date: ____________________</p>
+<section class="page fill">
+{header(77)}
+<h1 class="first" style="font-size:14pt;margin-bottom:14pt">Certificate</h1>
+<p style="font-size:14pt;font-weight:700;line-height:1.6">This is to certify that the Design Thinking Lab Project Report entitled \u201c{html.escape(C.TITLE_SENTENCE)}\u201d is being submitted by {names}, in partial fulfilment of the requirements of the Design Thinking Lab during the academic year 2026\u20132027, under the guidance of {C.GUIDE}, {html.escape(C.GUIDE_DESIGNATION)}.</p>
+<table class="push" style="border:none;margin-bottom:70pt;font-size:14pt"><tr>
+<td style="border:none;padding:0;font-weight:700;line-height:1.5">Internal Examiner<br>{C.GUIDE}<br>{html.escape(C.GUIDE_DESIGNATION)}</td>
+<td style="border:none;padding:0;font-weight:700;text-align:right;vertical-align:top">External Examiner</td>
+</tr></table>
 </section>"""
 
     declaration = f"""
-<section class="page">
-<h1 class="first">Declaration by the Candidates</h1>
-{institute_header()}
-<p>We, {names}, hereby declare that the Design Thinking Lab Project report entitled <b>\u201c{html.escape(C.TITLE_SENTENCE)}\u201d</b> is carried out under the guidance of <b>{C.GUIDE}, {html.escape(C.GUIDE_DESIGNATION)}</b>, Lords Institute of Engineering and Technology, Hyderabad, as part of the Design Thinking Lab of the {C.PROGRAMME} programme in {C.DEPARTMENT}.</p>
-<p>This is a record of bonafide work carried out by us and the results embodied in this project have not been reproduced or copied from any source. The user research, design process, prototype, tests and documentation described here are our own work, and material taken from published sources is acknowledged in the references.</p>
-{decl_sig_1}
-{decl_sig_2}
-<p style="margin-top:36pt">Place: Hyderabad</p>
-<p>Date: ____________________</p>
+<section class="page fill">
+{header(77)}
+<h1 class="first" style="font-size:14pt;margin-bottom:14pt">Declaration by the Candidates</h1>
+<p style="font-size:12pt;line-height:1.6">We, {names}, hereby declare that the Design Thinking Lab Project Report entitled \u201c{html.escape(C.TITLE_SENTENCE)}\u201d has been prepared by our team under the guidance of <b>{C.GUIDE}, {html.escape(C.GUIDE_DESIGNATION)}</b>, Lords Institute of Engineering and Technology, Hyderabad, as part of the Design Thinking Lab of the {C.PROGRAMME} programme, Department of {C.DEPARTMENT}.</p>
+<p style="font-size:12pt;line-height:1.6">This is a record of bonafide work carried out by us and the results embodied in this project have not been reproduced or copied from any source.</p>
+<div class="push" style="margin-bottom:70pt;font-size:12pt">{name_list}</div>
 </section>"""
 
     ack = f"""
 <section class="page">
-<h1 class="first">Acknowledgement</h1>
-<p>We would like to thank <b>{C.GUIDE}, {html.escape(C.GUIDE_DESIGNATION)}</b>, Lords Institute of Engineering and Technology, Hyderabad, our project internal guide, for his guidance and help. His insight during the course of our research, his insistence that the prototype be honest about the quality of its data, and his regular guidance were invaluable to us.</p>
-<p>We are grateful to the Head of the Department of {C.DEPARTMENT} and to the Principal of Lords Institute of Engineering and Technology for providing the environment, the laboratory facilities and the opportunity to present this work at ProtoFest 2026, and to the Design Thinking Lab faculty for structuring the process we followed.</p>
-<p>We thank the ten college bus users who gave us their time and candid answers during the Empathize phase and again during testing, and the college transport office, whose published 2025\u201326 route document is the basis of the prototype's data. OpenStreetMap contributors and the maintainers of the open-source software listed in the references made a working prototype possible at no cost.</p>
-<p>Lastly, we acknowledge the support of our faculty members, friends and families, who inspired and encouraged us throughout this journey.</p>
-<div style="margin-top:18pt">{"".join(f'<p class="right" style="margin:0;line-height:1.3"><b>{html.escape(n)}</b> ({r})</p>' for n, r in C.STUDENTS)}</div>
+<h1 class="first">Acknowledgment</h1>
+<p style="font-size:12pt;line-height:1.5">We would like to thank <b>{C.GUIDE}, {html.escape(C.GUIDE_DESIGNATION)}</b>, Lords Institute of Engineering and Technology, Hyderabad, our faculty guide, for his guidance and help. His insight during the course of our research, his insistence that the prototype be honest about the quality of its data, and his regular guidance were invaluable to us.</p>
+<p style="font-size:12pt;line-height:1.5">We are grateful to the Head of the Department of {C.DEPARTMENT} and to the Principal of Lords Institute of Engineering and Technology for providing the environment, the laboratory facilities and the opportunity to present this work at ProtoFest 2026, and to the Design Thinking Lab faculty for structuring the process we followed.</p>
+<p style="font-size:12pt;line-height:1.5">We thank the ten college bus users who gave us their time and candid answers during the Empathize phase and again during testing, and the college transport office, whose published 2025\u201326 route document is the basis of the prototype's data. OpenStreetMap contributors and the maintainers of the open-source software listed in the references made a working prototype possible at no cost.</p>
+<p style="font-size:12pt;line-height:1.5">Lastly, we acknowledge the support of our faculty members, friends, and family, who inspired and encouraged us throughout this journey.</p>
+<div style="margin-top:24pt;font-size:12pt">{name_list}</div>
 </section>"""
 
-    sdg_rows = "".join(f"<tr><td><b>{html.escape(s)}</b></td><td>{html.escape(m)}</td></tr>" for s, m in C.SDG_ROWS)
     abstract = f"""
 <section class="page">
 <h1 class="first">Abstract</h1>
-{blocks_html(C.ABSTRACT)}
-</section>
-<section class="page">
-<p class="center" style="font-size:16pt;font-weight:700;margin:0 0 18pt 0">SUSTAINABLE DEVELOPMENT GOALS MAPPED</p>
-<p>The project contributes to the following United Nations Sustainable Development Goals.</p>
-<table><colgroup><col style="width:33%"><col style="width:67%"></colgroup><thead><tr><th>SDG</th><th>Mapped</th></tr></thead><tbody>{sdg_rows}</tbody></table>
+<div style="font-size:12pt;line-height:1.5">{blocks_html(C.ABSTRACT)}</div>
 </section>"""
 
-    toc_entries = []
+    sdg_cells = []
+    for row in range(6):
+        tds = []
+        for col in range(3):
+            goal = col * 6 + row + 1
+            if goal <= 17:
+                tds.append(f'<td class="icon"><img src="{img_src(SDG_ICON.format(goal))}" alt="SDG {goal}"></td><td class="yes">{"Yes" if goal in SDG_MAPPED else ""}</td>')
+            else:
+                tds.append('<td class="icon"></td><td class="yes"></td>')
+        sdg_cells.append("<tr>" + "".join(tds) + "</tr>")
+    sdg_notes = "".join(f'<p style="font-size:11pt;margin-bottom:3pt"><b>{html.escape(sdg)}:</b> {html.escape(m)}</p>' for sdg, m in C.SDG_ROWS)
+    sdg = f"""
+<section class="page fill middle">
+<p class="center" style="font-size:16pt;font-weight:700;margin-bottom:22pt">Sustainable Development Goals Mapped</p>
+<table class="sdg"><thead><tr><th>SDG</th><th>Mapped</th><th>SDG</th><th>Mapped</th><th>SDG</th><th>Mapped</th></tr></thead><tbody>{"".join(sdg_cells)}</tbody></table>
+<div style="margin-top:10pt">{sdg_notes}</div>
+</section>"""
+
+    toc_rows = []
     for title in FRONT_SECTIONS:
-        toc_entries.append((title.title().replace("By The", "by the"), toc_pages.get(title, "")))
+        toc_rows.append(f'<tr><td><div class="tocline"><span>{FRONT_LABELS[title]}</span><span class="leader"></span></div></td><td class="pg">{toc_pages.get(title, "")}</td></tr>')
+    toc_rows.append('<tr><td style="padding:4pt 0"></td><td></td></tr>')
     for num, title, _ in chapters:
-        toc_entries.append((f"CHAPTER-{num}: {title}", toc_pages.get(f"CHAPTER {num}: {title.upper()}", "")))
-    toc_entries.append(("Conclusion", toc_pages.get("CONCLUSION", "")))
-    toc_entries.append(("References", toc_pages.get("REFERENCES", "")))
-    toc_entries.append(("Annexures", toc_pages.get("ANNEXURES", "")))
-    toc_rows = "".join(f'<tr><td><div class="tocline"><span>{html.escape(t)}</span><span class="leader"></span></div></td><td class="pg">{p}</td></tr>' for t, p in toc_entries)
+        toc_rows.append(f'<tr class="ch"><td><div class="tocline"><span>CHAPTER-{num}:&nbsp;&nbsp;{html.escape(title)}</span><span class="leader"></span></div></td><td class="pg">{toc_pages.get(f"{num}. {title.upper()}", "")}</td></tr>')
+    toc_rows.append(f'<tr class="ch"><td><div class="tocline"><span>Annexures</span><span class="leader"></span></div></td><td class="pg">{toc_pages.get("ANNEXURES", "")}</td></tr>')
     contents = f"""
-<section class="page">
-<h1 class="first">Contents</h1>
-<table class="toc"><tr><td><b>Section</b></td><td class="pg"><b>Page No.</b></td></tr>{toc_rows}</table>
+<section class="page fill middle">
+<h1 class="first" style="margin-bottom:6pt">Contents</h1>
+<p class="right" style="font-size:14pt;font-weight:700;margin:0 0 10pt 0">Page. No</p>
+<table class="toc">{"".join(toc_rows)}</table>
 </section>"""
 
     body = []
     for i, (num, title, blocks) in enumerate(chapters):
         cls = ' class="first"' if i == 0 else ""
-        body.append(f"<h1{cls}>Chapter {num}: {html.escape(title)}</h1>")
+        body.append(f"<h1{cls}>{num}. {html.escape(title)}</h1>")
         body.append(blocks_html(blocks))
-    body.append("<h1>Conclusion</h1>" + blocks_html(C.CONCLUSION))
-    body.append("<h1>References</h1><ol class=\"refs\">" + "".join(f"<li>{inline_html(r)}</li>" for r in C.REFERENCES) + "</ol>")
-    body.append("<h1>Annexures</h1><p>The following supporting documents and evidence are attached: the activity sheets of the Empathize phase, the testing records, the user feedback form, the team contributions with the demonstration and code links, and the outline of the presentation.</p>")
+    body.append(
+        "<h1>Annexures</h1><p>The following supporting documents and evidence are attached:</p>"
+        '<ol class="annex-list"><li>Design Thinking activity sheets (Annexure A), the user feedback form (Annexure C) and the presentation outline (Annexure E).</li>'
+        "<li>Testing records (Annexure B), team contributions with the demonstration and code links (Annexure D) and references (Annexure F).</li></ol>"
+    )
     for title, blocks in annexures:
         body.append(f"<h2>{html.escape(title)}</h2>" + blocks_html(blocks))
 
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>{html.escape(C.TITLE_SENTENCE)} \u2013 Design Thinking Lab Project Report</title>
 <style>{css()}</style></head><body>
-{cover}{certificate}{declaration}{ack}{abstract}{contents}
+{cover}{certificate}{declaration}{ack}{abstract}{sdg}{contents}
 <section class="body">{"".join(body)}</section>
 </body></html>"""
 
@@ -860,7 +877,10 @@ def heading_pages(pdf_path: Path, wanted: list[str]) -> dict[str, int]:
                 if not spans:
                     continue
                 size = max(s["size"] for s in spans)
-                if size < 15:
+                if size < 13.5:
+                    continue
+                x0, _, x1, _ = line["bbox"]
+                if abs((x0 + x1) / 2 - page.rect.width / 2) > 30:  # headings are centred; contents rows are not
                     continue
                 text = "".join(s["text"] for s in spans).strip().upper()
                 for title in wanted:
@@ -923,8 +943,8 @@ def main():
     pdf_path = OUT_DIR / f"{BASENAME}.pdf"
     docx_path = OUT_DIR / f"{BASENAME}.docx"
 
-    wanted = FRONT_SECTIONS + [f"CHAPTER {n}: {t.upper()}" for n, t, _ in chapters] + ["CONCLUSION", "REFERENCES", "ANNEXURES"]
-    first_chapter = f"CHAPTER 1: {chapters[0][1].upper()}"
+    wanted = FRONT_SECTIONS + [f"{n}. {t.upper()}" for n, t, _ in chapters] + ["ANNEXURES"]
+    first_chapter = f"1. {chapters[0][1].upper()}"
 
     # Pass 1: find where every heading lands.
     html_path.write_text(build_html(chapters, annexures, {}), encoding="utf-8")

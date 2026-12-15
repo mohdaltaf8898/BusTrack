@@ -1,12 +1,15 @@
 # Design Thinking Lab final report
 
-`BusTrack-Design-Thinking-Lab-Report.docx` is the editable submission copy of
-the team's Design Thinking Lab report in the department's "Final Report
-Format 26-27" (cover, certificate, declaration, acknowledgement, abstract with
-SDG mapping, contents, nine phase chapters, conclusion, references and
-annexures). `BusTrack-Design-Thinking-Lab-Report.pdf` is the same report
-rendered for printing, with roman page numbers for the front matter and
-arabic numbers for the chapters.
+`BusTrack-Design-Thinking-Lab-Report.pdf` is the team's Design Thinking Lab
+report laid out like the department's completed sample report (A4, Times New
+Roman, 2 cm margins): cover with the institute logo, certificate, declaration,
+acknowledgment, abstract, the "Sustainable Development Goals Mapped" icon
+table, contents, chapters 1–9 with the format's standard headings (Objective /
+Activities Performed (As Applicable) / … / Outcome of … Phase, each closing
+with an "Evidence to be attached:" line) and the annexures. Front matter pages
+are numbered in roman numerals and the chapters in arabic numerals, and the
+contents page carries those numbers. `BusTrack-Design-Thinking-Lab-Report.docx`
+is the same report as an editable Word file.
 
 The text lives in `scripts/report/content.py`; `scripts/report/build.py`
 turns it into both files. Facts about the prototype come from this
@@ -14,7 +17,9 @@ repository; the design-thinking sessions come from the team's ProtoFest 2026
 presentation. Figures come from `docs/figures/`, the prototype screenshots in
 `screenshots/` were captured from a credential-free production build with
 `scripts/browser/screenshot.cjs`, and `test-run.txt` is the Vitest output
-reproduced in Annexure B.
+reproduced in Annexure B. `assets/` holds the institute logo and the 17 SDG
+icons used on the cover and the SDG page (taken from the department's sample
+report).
 
 ## Regenerating
 
@@ -32,12 +37,10 @@ then `python3 scripts/figures/optimize.py docs/report/screenshots/*.png`.
 
 ## Before submitting
 
-- Paste the institute logo on the cover page (the format has one above the
-  department line).
 - Sections written from the presentation's summary rather than from session
   records: the interview guide and observation record (Annexure A), the idea
   evaluation scores (Table 4.1) and the testing narrative (Chapter 7, Annexure
   B.4). Check them against the team's activity sheets and photographs, and
   attach those sheets as the format requires.
-- The Word contents list carries the PDF page numbers; after editing in Word,
-  right-click it and choose "Update Field".
+- The Word contents list carries the PDF page numbers; after editing in Word
+  the page breaks may move, so check them before printing.

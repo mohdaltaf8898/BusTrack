@@ -148,9 +148,8 @@ CHAPTERS = []
 
 # 1 ------------------------------------------------------------------------
 CHAPTERS.append(("Introduction", [
-    h2("1.1 Background"),
     p(
-        "Lords Institute of Engineering and Technology runs a fleet of college buses that collect students from "
+        "**Background.** Lords Institute of Engineering and Technology runs a fleet of college buses that collect students from "
         "pickup points across Hyderabad every morning. The 2025\u201326 route document lists 16 morning routes and "
         "154 stops with published pickup times. The timetable is printed once a year; the traffic that the buses "
         "drive through changes every day. A student standing at a stop therefore knows the time at which the bus is "
@@ -162,15 +161,14 @@ CHAPTERS.append(("Introduction", [
         "one call at a time. None of these sources is reliable, and all of them cost time and attention at the "
         "busiest moment of the morning."
     ),
-    h2("1.2 Motivation"),
     p(
-        "The problem was chosen because it is visible every morning at every pickup point, affects a large number "
+        "**Motivation.** The problem was chosen because it is visible every morning at every pickup point, affects a large number "
         "of students, and because the technology to remove the uncertainty (a GPS receiver in every driver's pocket, "
         "a web browser in every student's) already exists. That combination of a widely felt pain and an affordable "
         "means made it a fitting problem to take through the design-thinking process. The project was carried out as "
         "Team BusTrack (Team No. 2) of II B.E. CSE-G under the guidance of Dr. Santhan Kumar, Dean \u2013 IQAC."
     ),
-    h2("1.3 Objectives"),
+    p("**Project objectives.**"),
     numbered([
         "Understand how college bus users find out where their bus is today, and what they actually need.",
         "Define the problem precisely and identify its root causes rather than its symptoms.",
@@ -179,31 +177,22 @@ CHAPTERS.append(("Introduction", [
         "Test the prototype with users, validate it against the identified requirements and incorporate the feedback.",
         "Communicate the problem, the process and the outcome through a presentation, a storyboard, a live demonstration and this report.",
     ]),
-    h2("1.4 Scope"),
     p(
-        "The project covers the morning pickup service of the college buses. The prototype supports three roles: "
+        "**Scope and limitations.** The project covers the morning pickup service of the college buses. The prototype supports three roles: "
         "students, who select a route and stop and receive estimates and alerts; drivers, who start a trip and "
         "share the location of their phone while it lasts; and administrators in the transport office, who manage "
         "routes, buses and assignments and watch the health of every route. Dedicated tracking hardware on the "
-        "buses, attendance, fare collection and fleet maintenance are outside the scope, although the first of these "
-        "was studied as an option (Chapter 4) and is kept on the roadmap (Chapter 8)."
+        "buses, attendance, fare collection and fleet maintenance are outside the scope; the first of these was "
+        "studied as an option (Chapters 4 and 6) and is kept on the roadmap (Chapter 9)."
     ),
-    h2("1.5 Design-thinking methodology"),
     p(
-        "The work followed the nine-phase structure prescribed for the Design Thinking Lab: Empathize, Define, "
-        "Ideate, Co-create, Prototype, Test, Validate and Communicate, preceded by this introduction. The phases were "
-        "not strictly sequential; testing sent the team back to the prototype more than once, and the storyboard "
-        "prepared for the Communication phase was itself used to explain the idea to users during validation. "
-        "Chapters 2 to 9 present one phase each, with the objective, the activities performed, the information or "
-        "results obtained, the outcome and the evidence attached."
-    ),
-    h2("1.6 Organisation of the report"),
-    p(
-        "Chapter 2 records the user research. Chapter 3 defines the problem and its root causes. Chapter 4 presents "
-        "the ideas and their evaluation, and Chapter 5 the co-creation with stakeholders that fixed the feature set. "
-        "Chapter 6 describes the prototype in detail, including its architecture, data, security design and screens. "
-        "Chapters 7 and 8 report testing and validation, Chapter 9 the communication of the project, and the "
-        "annexures contain the activity sheets and testing records."
+        "**Design-thinking methodology and organisation of the report.** The work followed the nine-phase structure "
+        "prescribed for the Design Thinking Lab: Empathize, Define, Ideate, Co-create, Prototype, Test, Validate and "
+        "Communicate, preceded by this introduction. The phases were not strictly sequential; testing sent the team "
+        "back to the prototype more than once. Chapters 2 to 9 present one phase each, with the objective, the "
+        "activities performed, the information or results obtained, the outcome and the evidence attached; Chapter 9 "
+        "also carries the expected impact, the roadmap and the conclusion. The annexures contain the activity sheets, "
+        "testing records, the feedback form, team contributions, the presentation outline and the references."
     ),
 ]))
 
@@ -214,7 +203,7 @@ CHAPTERS.append(("Empathize Phase", [
         "To understand the daily experience of students who depend on the college bus: how they decide when to "
         "leave home, how they find out where the bus is, what goes wrong, and how it makes them feel."
     ),
-    h2("2.2 Activities Performed"),
+    h2("2.2 Activities Performed (As Applicable)"),
     bullets([
         "Conducted interviews with ten college bus users, using the interview guide in Annexure A.",
         "Observed behaviour at pickup points in the morning: how early students arrive, what they do while waiting and how they exchange information.",
@@ -267,14 +256,14 @@ CHAPTERS.append(("Empathize Phase", [
         "phase also surfaced a requirement that shaped the whole prototype: an estimate is only useful if the user can "
         "tell how fresh and how reliable it is."
     ),
-    evidence("Evidence attached: interview guide and observation record (Annexure A), empathy map (Figure 2.1), presentation slide 2 (Annexure E). Photographs of the interview sessions are kept in the team's activity file."),
+    evidence("Evidence to be attached: interview guide and observation record (Annexure A), empathy map (Figure 2.1), presentation slide 2 (Annexure E). Photographs of the interview sessions are kept in the team's activity file."),
 ]))
 
 # 3 ------------------------------------------------------------------------
 CHAPTERS.append(("Define Phase", [
     h2("3.1 Objective"),
     p("To analyse the information collected during the Empathize phase and identify the core problem that needs to be addressed."),
-    h2("3.2 Activities Performed"),
+    h2("3.2 Activities Performed (As Applicable)"),
     bullets([
         "Analysed the interview transcripts and observation notes and grouped the statements by theme.",
         "Identified the common problems and user requirements and ranked them by how many users raised them and how strongly.",
@@ -283,7 +272,7 @@ CHAPTERS.append(("Define Phase", [
         "Wrote a clear and specific problem statement.",
         "Framed How-Might-We (HMW) questions to guide the Ideate phase.",
     ]),
-    h2("3.3 Problem Analysis"),
+    h3("Problem analysis"),
     table(
         ["Observation from the Empathize phase", "Category", "Priority"],
         [
@@ -306,7 +295,7 @@ CHAPTERS.append(("Define Phase", [
         "There is no arrival estimate per stop; even a known position does not answer \u201cwhen should I leave?\u201d.",
         "There is no channel that reaches every student on a route at the same moment; delays spread one message at a time, if at all.",
     ]),
-    h2("3.4 Problem Statement"),
+    h2("3.3 Problem Statement"),
     p("**Identified problem:** Students who depend on the college bus have no reliable information about where the bus is or when it will reach their stop."),
     p(
         "**Problem statement:** College students who travel by the LIET buses do not know the live location or the "
@@ -322,20 +311,20 @@ CHAPTERS.append(("Define Phase", [
         "How might we tell every student on a route about a delay at the same moment?",
         "How might we do all of this without new hardware and without cost to the students?",
     ]),
-    h2("3.5 Outcome of Define Phase"),
+    h2("3.4 Outcome of Define Phase"),
     p(
         "The Define phase converted a vague complaint (\u201cthe bus is always late\u201d) into a precise information "
         "problem with three root causes and four HMW questions. It also set two constraints that later decided "
         "between ideas: the solution must be free for students, and it must be honest about the freshness of its data."
     ),
-    evidence("Evidence attached: problem analysis (Table 3.1), root-cause analysis (Figure 3.1), problem statement and HMW questions (Section 3.4), presentation slide 2 (Annexure E)."),
+    evidence("Evidence to be attached: problem analysis (Table 3.1), root-cause analysis (Figure 3.1), problem statement and HMW questions (Section 3.4), presentation slide 2 (Annexure E)."),
 ]))
 
 # 4 ------------------------------------------------------------------------
 CHAPTERS.append(("Ideate Phase", [
     h2("4.1 Objective"),
     p("To generate multiple creative, innovative and feasible solutions to address the identified problem."),
-    h2("4.2 Activities Performed"),
+    h2("4.2 Activities Performed (As Applicable)"),
     bullets([
         "Conducted brainstorming sessions in the team, first without constraints and then focused on the HMW questions.",
         "Encouraged individual idea generation first (each member wrote ideas on separate sheets) and then combined them as a group.",
@@ -383,14 +372,14 @@ CHAPTERS.append(("Ideate Phase", [
         "team, while the driver's phone scored almost as well on impact at a fraction of the cost. The selected "
         "combination answers all four HMW questions."
     ),
-    evidence("Evidence attached: idea map (Figure 4.1), idea evaluation matrix (Table 4.1), brainstorming sheets in the team's activity file."),
+    evidence("Evidence to be attached: idea map (Figure 4.1), idea evaluation matrix (Table 4.1), brainstorming sheets in the team's activity file."),
 ]))
 
 # 5 ------------------------------------------------------------------------
 CHAPTERS.append(("Co-Create Phase", [
     h2("5.1 Objective"),
     p("To collaboratively develop and refine the selected idea by involving team members, users and relevant stakeholders."),
-    h2("5.2 Activities Performed"),
+    h2("5.2 Activities Performed (As Applicable)"),
     bullets([
         "Held team discussions to split the selected idea into screens, data and backend responsibilities.",
         "Walked users through sketches of the proposed screens and collected their reactions (the concept sketch in Figure 5.1 summarises the idea as discussed).",
@@ -439,14 +428,14 @@ CHAPTERS.append(("Co-Create Phase", [
         "and it added the administration view, which the team had not planned but which the transport office would "
         "need on day one."
     ),
-    evidence("Evidence attached: stakeholder table (Table 5.1), concept sketch (Figure 5.1), finalised feature list (Table 5.2), team discussion notes in the activity file."),
+    evidence("Evidence to be attached: stakeholder table (Table 5.1), concept sketch (Figure 5.1), finalised feature list (Table 5.2), team discussion notes in the activity file."),
 ]))
 
 # 6 ------------------------------------------------------------------------
 CHAPTERS.append(("Prototype Phase", [
     h2("6.1 Objective"),
     p("To convert the selected idea into a working representation that demonstrates the proposed solution and can be put in front of users."),
-    h2("6.2 Activities Performed"),
+    h2("6.2 Activities Performed (As Applicable)"),
     bullets([
         "Prepared initial sketches and low-fidelity wireframes of every screen (Figures 6.1 and 6.2).",
         "Identified the resources and tools: a free hosting tier, a free database and authentication service, open map data, and the team's own laptops and phones.",
@@ -516,7 +505,37 @@ CHAPTERS.append(("Prototype Phase", [
         "receive positions from the database. The browser role cannot authorise anything; the server re-reads the "
         "real role on every request."
     ),
-    h3("Screens"),
+    h3("Development stages and challenges"),
+    table(
+        ["Stage", "What was built", "Challenge met"],
+        [
+            ["1. Route catalogue", "Transcription of 16 routes and 154 stops; route browser with published times", "Ambiguous entries in the source document (e.g. an intermediate \u201cCollege\u201d stop on Route 10) were kept as unknowns, not guessed"],
+            ["2. Map and estimates", "Leaflet map, OSRM road-aligned geometry, ETA engine, simulated vehicles", "Public OSRM and tile servers can be unavailable; schematic and straight-line fallbacks were added and labelled"],
+            ["3. Accounts and roles", "Supabase Auth, profiles with student/driver/admin roles, sign-in gate", "Confirmation e-mails need a custom SMTP provider; documented in docs/EMAIL.md"],
+            ["4. Driver and admin flows", "Trip start/end, sharing switch, guarded GPS writes, admin CRUD", "Preventing a browser from faking a role: all authorisation moved to the server and the database"],
+            ["5. Hardening", "Rate limiting, Hyderabad bounds, corridor check, row locks on GPS writes, 137 automated tests", "Real GPS cannot be enabled until the transport office verifies route corridors; the API refuses it until then"],
+            ["6. Polish", "Reduced-motion support, minimum text sizes, contrast and overflow checks at six widths", "Keeping animation from suggesting live data where there is none"],
+        ],
+        widths=[1.2, 2.5, 2.6],
+        caption="Development stages of the prototype and the challenges met.",
+    ),
+    h3("Optional hardware path (studied, not built)"),
+    p(
+        "Idea 1 from the Ideate phase was worked out to the wiring level so that its cost and complexity could be "
+        "judged fairly (Figure 6.5). The design uses an ESP32 development board, a NEO-6M GPS receiver and a SIM800L "
+        "GSM modem powered from the bus battery through a fuse and two buck converters, posting the same JSON payload "
+        "that the driver's phone posts today. Nothing in this figure exists in the prototype; it is kept as the "
+        "roadmap option for buses whose drivers cannot share a phone."
+    ),
+    figure(f"{FIG}/hardware-tracker-proposed.png", "Proposed on-bus tracker (ESP32 + NEO-6M GPS + SIM800L). Proposal only; not built and not part of the prototype."),
+    h2("6.5 Outcome of Prototype Phase (Photographs)"),
+    p(
+        "The outcome is a deployed, sign-in protected web application at bustrack-eight.vercel.app with all student, "
+        "driver and administrator screens working on the college's real route data. Vehicle positions are simulated "
+        "and labelled as such until an authorised driver shares GPS on a verified route; the code path for live GPS "
+        "exists and is tested with mocked devices, but has not been exercised with a real bus. The prototype was "
+        "ready for user testing on students' own phones. The screenshots below were captured from the production build."
+    ),
     figure_row([
         (f"{SHOT}/home-390.png", "Public homepage"),
         (f"{SHOT}/login-390.png", "Sign in"),
@@ -536,45 +555,14 @@ CHAPTERS.append(("Prototype Phase", [
         (f"{SHOT}/driver-390.png", "Driver dashboard"),
     ], "Driver dashboard: assigned bus and route, trip controls and the location-sharing switch. The yellow panel states that the real GPS path depends on configuration and an authorised account.", height=3.9),
     figure(f"{SHOT}/admin-1280.png", "Administration workspace on a desktop: counts of routes, buses, stops and active trips, the route health snapshot and the backend and authorisation panel. Telemetry is labelled as simulated.", width=6.3),
-    h3("Optional hardware path (studied, not built)"),
-    p(
-        "Idea 1 from the Ideate phase was worked out to the wiring level so that its cost and complexity could be "
-        "judged fairly (Figure 6.10). The design uses an ESP32 development board, a NEO-6M GPS receiver and a SIM800L "
-        "GSM modem powered from the bus battery through a fuse and two buck converters, posting the same JSON payload "
-        "that the driver's phone posts today. Nothing in this figure exists in the prototype; it is kept as the "
-        "roadmap option for buses whose drivers cannot share a phone."
-    ),
-    figure(f"{FIG}/hardware-tracker-proposed.png", "Proposed on-bus tracker (ESP32 + NEO-6M GPS + SIM800L). Proposal only; not built and not part of the prototype."),
-    h3("Development stages and challenges"),
-    table(
-        ["Stage", "What was built", "Challenge met"],
-        [
-            ["1. Route catalogue", "Transcription of 16 routes and 154 stops; route browser with published times", "Ambiguous entries in the source document (e.g. an intermediate \u201cCollege\u201d stop on Route 10) were kept as unknowns, not guessed"],
-            ["2. Map and estimates", "Leaflet map, OSRM road-aligned geometry, ETA engine, simulated vehicles", "Public OSRM and tile servers can be unavailable; schematic and straight-line fallbacks were added and labelled"],
-            ["3. Accounts and roles", "Supabase Auth, profiles with student/driver/admin roles, sign-in gate", "Confirmation e-mails need a custom SMTP provider; documented in docs/EMAIL.md"],
-            ["4. Driver and admin flows", "Trip start/end, sharing switch, guarded GPS writes, admin CRUD", "Preventing a browser from faking a role: all authorisation moved to the server and the database"],
-            ["5. Hardening", "Rate limiting, Hyderabad bounds, corridor check, row locks on GPS writes, 137 automated tests", "Real GPS cannot be enabled until the transport office verifies route corridors; the API refuses it until then"],
-            ["6. Polish", "Reduced-motion support, minimum text sizes, contrast and overflow checks at six widths", "Keeping animation from suggesting live data where there is none"],
-        ],
-        widths=[1.2, 2.5, 2.6],
-        caption="Development stages of the prototype and the challenges met.",
-    ),
-    h2("6.5 Outcome of Prototype Phase"),
-    p(
-        "The outcome is a deployed, sign-in protected web application at bustrack-eight.vercel.app with all student, "
-        "driver and administrator screens working on the college's real route data. Vehicle positions are simulated "
-        "and labelled as such until an authorised driver shares GPS on a verified route; the code path for live GPS "
-        "exists and is tested with mocked devices, but has not been exercised with a real bus. The prototype was "
-        "ready for user testing on students' own phones."
-    ),
-    evidence("Evidence attached: sketches and layouts (Figures 6.1\u20136.2), block diagram and data path (Figures 6.3\u20136.4), screenshots (Figures 6.5\u20136.9), source code repository and live deployment (Annexure D)."),
+    evidence("Evidence to be attached: sketches and layouts (Figures 6.1\u20136.2), block diagram and data path (Figures 6.3\u20136.4), hardware study (Figure 6.5), screenshots (Figures 6.6\u20136.10), source code repository and live deployment (Annexure D)."),
 ]))
 
 # 7 ------------------------------------------------------------------------
 CHAPTERS.append(("Test Phase", [
     h2("7.1 Objective"),
     p("To evaluate the developed prototype by allowing users to interact with it and identify its strengths, limitations and areas requiring improvement."),
-    h2("7.2 Activities Performed"),
+    h2("7.2 Activities Performed (As Applicable)"),
     bullets([
         "Demonstrated the prototype to the students interviewed in the Empathize phase and to classmates, on their own phones, with simulated bus positions.",
         "Conducted usability testing along the user journey from the presentation: open the application and select the route, see the bus on the map, read the estimate and next stop, receive a delay alert.",
@@ -583,7 +571,8 @@ CHAPTERS.append(("Test Phase", [
         "Ran the automated test suite, the production build and the browser layout checks on every change (Annexure B).",
         "Recorded the testing observations and the issues found.",
     ]),
-    h2("7.3 Test Cases and Results"),
+    h2("7.3 Testing Observations"),
+    h3("Test cases executed"),
     table(
         ["Test case", "Expected", "Result"],
         [
@@ -608,9 +597,9 @@ CHAPTERS.append(("Test Phase", [
         "flows, authentication, GPS validation, gesture and motion components, and the five SQL migrations applied to "
         "a local PostgreSQL-compatible database. The full run output is reproduced in Annexure B."
     ),
-    h2("7.4 Testing Observations"),
+    h3("Observations against the prescribed parameters"),
     table(
-        ["S.No.", "Testing parameter", "Observation"],
+        ["S.No.", "Testing Parameter", "Observation"],
         [
             ["1", "Functionality", "All student, driver and administrator flows worked on the real route data. Positions and estimates were simulated and labelled; the live GPS path was exercised only with mocked devices."],
             ["2", "Usability", "Users could select a route and stop and read the estimate on their own phones. Their feedback asked for arrival estimates that are easy to understand and for clarity about how fresh a position is; the labels were revised accordingly."],
@@ -621,7 +610,7 @@ CHAPTERS.append(("Test Phase", [
         widths=[0.6, 1.4, 4.3],
         caption="Testing observations against the parameters prescribed in the report format.",
     ),
-    h2("7.5 Issues Identified"),
+    h2("7.4 Issues Identified"),
     bullets([
         "Users wanted to know how old a position was; the \u201clast known\u201d state needed its own label and age.",
         "A simulated estimate could be mistaken for a live one when the label was small.",
@@ -630,20 +619,20 @@ CHAPTERS.append(("Test Phase", [
         "Live positions require authorised driver accounts and verified route corridors, which only the transport office can provide.",
         "No SMS, WhatsApp or push provider is configured; alerts currently reach only users with the application open or with browser notifications allowed.",
     ]),
-    h2("7.6 Outcome of Test Phase"),
+    h2("7.5 Outcome of Test Phase"),
     p(
         "Testing confirmed the core flows and the honesty labels, and produced a short, concrete list of changes. "
         "The most important finding was not a defect but a dependency: the value users want most, accurate live "
         "positions, cannot be delivered by the team alone and requires the transport office to onboard drivers."
     ),
-    evidence("Evidence attached: test cases (Table 7.1), automated test records and browser checks (Annexure B), feedback form (Annexure C), presentation slide 7 (Annexure E)."),
+    evidence("Evidence to be attached: test cases (Table 7.1), automated test records and browser checks (Annexure B), feedback form (Annexure C), presentation slide 7 (Annexure E)."),
 ]))
 
 # 8 ------------------------------------------------------------------------
 CHAPTERS.append(("Validate Phase", [
     h2("8.1 Objective"),
     p("To verify whether the developed solution addresses the identified problem and satisfies the needs and expectations of users."),
-    h2("8.2 Activities Performed"),
+    h2("8.2 Activities Performed (As Applicable)"),
     bullets([
         "Presented the refined prototype, with the changes from the Test phase, to the same users.",
         "Evaluated the solution against the requirements recorded in the Empathize phase and the HMW questions from the Define phase.",
@@ -653,7 +642,7 @@ CHAPTERS.append(("Validate Phase", [
     ]),
     h2("8.3 Validation Results"),
     table(
-        ["S.No.", "Validation criteria", "Result / observation"],
+        ["S.No.", "Validation Criteria", "Result / Observation"],
         [
             ["1", "User requirements", "Met for: know where the bus is (map and position with source), arrival time for my stop, alerts, no cost, nothing to install. Partly met for freshness: live positions depend on driver onboarding."],
             ["2", "Functionality", "All features in Table 5.2 work in the deployed prototype; the live GPS path is implemented and tested with mocked devices but not yet with a bus."],
@@ -680,14 +669,14 @@ CHAPTERS.append(("Validate Phase", [
         "shares GPS on a verified route, the positions it shows are simulated. The validation therefore closes with "
         "a recommendation for a one-bus pilot rather than a claim of a finished service."
     ),
-    evidence("Evidence attached: validation table (Table 8.1), revised prototype (screenshots in Chapter 6 and the live deployment), user feedback forms in the activity file."),
+    evidence("Evidence to be attached: validation table (Table 8.1), revised prototype (screenshots in Chapter 6 and the live deployment), user feedback forms in the activity file."),
 ]))
 
 # 9 ------------------------------------------------------------------------
 CHAPTERS.append(("Communication Phase", [
     h2("9.1 Objective"),
     p("To effectively communicate the problem identified, the design process, the proposed solution, the prototype and the project outcomes to users, stakeholders and evaluators."),
-    h2("9.2 Activities Performed"),
+    h2("9.2 Activities Performed (As Applicable)"),
     bullets([
         "Prepared a ten-slide project presentation for ProtoFest 2026 covering problem identification, the proposed solution, design and architecture, prototype development, the working demonstration, testing and validation, innovation, impact and future scope (outline in Annexure E).",
         "Developed a storyboard that explains a student's morning with and without BusTrack (Figure 9.1).",
@@ -705,7 +694,14 @@ CHAPTERS.append(("Communication Phase", [
         "Group discussion with evaluators, users and the faculty mentor.",
         "Project report documentation (this report) and the technical documentation in the repository.",
     ]),
-    h2("9.4 Impact and Future Scope"),
+    h2("9.4 Outcome of Communication Phase"),
+    p(
+        "The project objectives, design process, proposed solution and outcomes were communicated through the "
+        "presentation, the storyboard, the live demonstration and this documentation. The known limitations were "
+        "presented alongside the results: GPS accuracy varies, the application needs internet access, and live "
+        "positions depend on authorised driver devices. These dependencies frame the recommendation to seek the "
+        "transport office's approval for a one-bus pilot."
+    ),
     h3("Expected impact"),
     bullets([
         "Students: less waiting at the stop, better planning of the morning, fewer late arrivals.",
@@ -730,15 +726,19 @@ CHAPTERS.append(("Communication Phase", [
         widths=[1.2, 3.1, 2.0],
         caption="Phased roadmap after the Design Thinking Lab.",
     ),
-    h2("9.5 Outcome of Communication Phase"),
+    h3("Conclusion"),
     p(
-        "The project objectives, design process, proposed solution and outcomes were communicated through the "
-        "presentation, the storyboard, the live demonstration and this documentation. The known limitations were "
-        "presented alongside the results: GPS accuracy varies, the application needs internet access, and live "
-        "positions depend on authorised driver devices. These dependencies frame the recommendation to seek the "
-        "transport office's approval for a one-bus pilot."
+        "Team BusTrack took a problem every bus user knows, waiting for a college bus without information, through "
+        "all phases of the design-thinking process. Interviews with ten users showed that the problem is one of "
+        "information rather than of timing; the Define phase traced it to three root causes; ideation compared six "
+        "alternatives and chose a web application fed by the driver's phone; co-creation added the honesty labels and "
+        "the administration view; and the prototype was built, deployed, tested and validated with users. The "
+        "objectives set in Chapter 1 were achieved to the extent that a student team can achieve them without the "
+        "transport office's participation: the prototype shows the bus position, gives an arrival estimate per stop "
+        "and sends alerts, on the college's real routes, and is honest about the fact that its positions are simulated "
+        "until a driver shares GPS. The next step is a one-bus pilot."
     ),
-    evidence("Evidence attached: presentation outline (Annexure E), storyboard (Figure 9.1), demonstration link and QR code (Annexure D), this report."),
+    evidence("Evidence to be attached: presentation outline (Annexure E), storyboard (Figure 9.1), demonstration link and QR code (Annexure D), this report."),
 ]))
 
 # ---------------------------------------------------------------------------
@@ -930,8 +930,12 @@ ANNEXURES.append(("Annexure E \u2013 Presentation outline (ProtoFest 2026)", [
             ["7", "Testing and validation", "Methodology, test cases and results, user feedback, changes made, known limitations"],
             ["8", "Innovation and uniqueness", "Novel aspects, advantages, comparison with calls/WhatsApp and general map apps"],
             ["9", "Impact and future scope", "Expected impact, SDGs 11, 9 and 4, scalability, roadmap, adoption"],
-            ["10", "Conclusion", "Outcomes, acknowledgements and references, team contributions"],
+            ["10", "Conclusion", "Outcomes against the objectives, roadmap and the one-bus pilot recommendation"],
         ],
         widths=[0.6, 1.8, 3.9],
     ),
+]))
+
+ANNEXURES.append(("Annexure F \u2013 References", [
+    numbered(REFERENCES),
 ]))
